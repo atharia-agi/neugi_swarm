@@ -5942,7 +5942,7 @@ function setStatusText(extra) {
     /* Pemuatan pertama gagal (timeout/jaringan/status): tampilkan error +
        tombol coba lagi, bukan "Memuat…" selamanya. */
     if (snapErrorMsg) { showSnapError(); return; }
-    statusEl.textContent = 'Memuat snapshot kantor…';
+    statusEl.textContent = 'Memuat cuplikan kantor…';
     return;
   }
   const gen = new Date(snapGeneratedMs);
@@ -5957,8 +5957,8 @@ function setStatusText(extra) {
      dari situ (ikon smile/face sudah dihapus 27 Nov 2026). */
   const working = state ? state.agents.filter((a) => a.glyph === 'work' || a.glyph === 'meeting').length : 0;
   const ageMin = Math.round((Date.now() - snapGeneratedMs) / 60000);
-  let text = 'Snapshot per ' + hhmmss + ' · ' + working + ' agen bekerja · polling 60 detik · via ' + snapSource;
-  if (ageMin >= 120) text += ' · snapshot basi (' + ageMin + ' mnt)';
+  let text = 'Cuplikan per ' + hhmmss + ' · ' + working + ' agen bekerja · polling 60 detik';
+  if (ageMin >= 120) text += ' · cuplikan basi (' + ageMin + ' mnt)';
   if (extra) text += ' · ' + extra;
   statusEl.textContent = text;
 }
@@ -6294,8 +6294,8 @@ const INFRA_MON_SHORT = {
   'neugi.com': 'neugi.com', 'Backroom': 'Backroom',
   'Evolution API (WA)': 'Evo API',
   'Evolution API instance (WA)': 'Evo inst',
-  'R2 snapshot.json': 'R2 snap', 'R2 research.json': 'R2 res',
-  'R2 guestbook.json': 'R2 guest', 'webiz.id': 'webiz.id',
+  'R2 snapshot.json': 'cuplikan', 'R2 research.json': 'riset',
+  'R2 guestbook.json': 'buku tamu', 'webiz.id': 'webiz.id',
   'smar.neugi.com': 'smar.neugi',
 };
 function infraShort(name) {
@@ -6512,7 +6512,7 @@ function startInfraPolling() {
    tetap jalan di belakang — viewer bisa pulih sendiri tanpa klik. */
 function showSnapError() {
   if (!statusEl) return;
-  statusEl.textContent = 'Snapshot gagal dimuat — coba lagi (' + (snapErrorMsg || 'tidak diketahui') + '). ';
+  statusEl.textContent = 'Cuplikan gagal dimuat, coba lagi (' + (snapErrorMsg || 'tidak diketahui') + '). ';
   let btn = document.getElementById('btnRetrySnap');
   if (!btn) {
     btn = document.createElement('button');
@@ -6539,7 +6539,7 @@ function hideSnapError() {
 }
 async function retrySnapshot() {
   hideSnapError();
-  if (statusEl) statusEl.textContent = 'Memuat snapshot kantor…';
+  if (statusEl) statusEl.textContent = 'Memuat cuplikan kantor…';
   try {
     await refreshSnapshot(); /* gagal -> showSnapError lagi; sukses -> status normal */
   } catch (e) {
