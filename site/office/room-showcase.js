@@ -6255,7 +6255,7 @@ async function refreshSnapshot() {
        error + tombol coba lagi — viewer tidak boleh diam-diam mentok
        di "Memuat snapshot kantor…". */
     if (!state) { showSnapError(); }
-    else setStatusText('cuplikan gagal dimuat, menampilkan data terakhir');
+    else setStatusText('cuplikan gagal dimuat — menampilkan data terakhir');
     return false;
   }
   hideSnapError();
@@ -6294,8 +6294,8 @@ const INFRA_MON_SHORT = {
   'neugi.com': 'neugi.com', 'Backroom': 'Backroom',
   'Evolution API (WA)': 'Evo API',
   'Evolution API instance (WA)': 'Evo inst',
-  'R2 snapshot.json': 'cuplikan', 'R2 research.json': 'riset',
-  'R2 guestbook.json': 'buku tamu', 'webiz.id': 'webiz.id',
+  'R2 snapshot.json': 'R2 snap', 'R2 research.json': 'R2 res',
+  'R2 guestbook.json': 'R2 guest', 'webiz.id': 'webiz.id',
   'smar.neugi.com': 'smar.neugi',
 };
 function infraShort(name) {
@@ -6512,7 +6512,7 @@ function startInfraPolling() {
    tetap jalan di belakang — viewer bisa pulih sendiri tanpa klik. */
 function showSnapError() {
   if (!statusEl) return;
-  statusEl.textContent = 'Cuplikan gagal dimuat, coba lagi (' + (snapErrorMsg || 'tidak diketahui') + '). ';
+  statusEl.textContent = 'Cuplikan gagal dimuat — coba lagi (' + (snapErrorMsg || 'tidak diketahui') + '). ';
   let btn = document.getElementById('btnRetrySnap');
   if (!btn) {
     btn = document.createElement('button');
