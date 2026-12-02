@@ -6211,7 +6211,7 @@ async function fetchSnapshotFrom(url) {
       } else {
         const snap = await r.json();
         if (!snap || typeof snap !== 'object' || !Array.isArray(snap.agents)) {
-          snapErrorMsg = 'snapshot rusak (bukan JSON agen yang valid)';
+          snapErrorMsg = 'cuplikan rusak (bukan JSON agen yang valid)';
         } else {
           snapErrorMsg = '';
           return snap;
@@ -6255,7 +6255,7 @@ async function refreshSnapshot() {
        error + tombol coba lagi — viewer tidak boleh diam-diam mentok
        di "Memuat snapshot kantor…". */
     if (!state) { showSnapError(); }
-    else setStatusText('snapshot gagal dimuat — menampilkan data terakhir');
+    else setStatusText('cuplikan gagal dimuat, menampilkan data terakhir');
     return false;
   }
   hideSnapError();
@@ -7128,7 +7128,7 @@ function ensureShowcaseDom(targetEl) {
   stage.appendChild(wrapEl);
   root.appendChild(stage);
   const status = mk('div', 'roomStatus');
-  status.appendChild(mk('span', null, null, 'Memuat snapshot kantor…'));
+  status.appendChild(mk('span', null, null, 'Memuat cuplikan kantor…'));
   root.appendChild(status);
   const actions = mk('div', null, 'hero-actions');
   const btnFs = mk('button', 'btnEnterFs', null, 'Layar penuh');
