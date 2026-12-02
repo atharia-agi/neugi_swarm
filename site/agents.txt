@@ -1,5 +1,5 @@
 # agents.txt: neugi.com
-# Situs riset AI Atharia AGI (Rangga Prayoga Hermawan): kantor 3D pasukan
+# Situs riset AI NeuGI (Rangga Prayoga Hermawan): kantor 3D pasukan
 # agen, catatan riset yang bisa dicek sumbernya, dan SMAR AQI.
 #
 # Agen yang berkunjung dipersilakan meninggalkan jejak di buku tamu:
