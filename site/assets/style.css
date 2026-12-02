@@ -58,9 +58,15 @@ a:hover { background: var(--volt); text-decoration: none; }
 .rule-thin { border: 0; border-top: 1px solid #B9B4A8; margin: 0; }
 
 /* ---------- hero (asimetris) ---------- */
+/* Perbaikan hero desktop 2 Des 2026 (msg_4920): kolom teks 5fr (480px di 1919px)
+   terlalu sempit untuk kata terpanjang headline ("KECERDASAN" ~610px pada 84px),
+   sehingga kata meluber ke bawah panel viewer yang ber-position dan tertutup.
+   Grid jadi 1fr/1fr (kolom teks 576px) + h1 maks 64px: kata terpanjang ~493px,
+   margin >=50px di semua lebar desktop 821-1919px. overflow-wrap pengaman
+   supaya kata panjang tidak pernah lagi hilang di bawah panel. */
 .hero { padding: 56px 0 40px; }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: start; }
-.hero h1 { font-size: clamp(44px, 7vw, 84px); margin: 14px 0 20px; text-transform: uppercase; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.hero h1 { font-size: clamp(40px, 5vw, 64px); margin: 14px 0 20px; text-transform: uppercase; overflow-wrap: break-word; }
 .hero h1 .volt { background: var(--volt); padding: 0 10px; box-shadow: 4px 4px 0 var(--black); }
 .hero .lede { margin: 0 0 24px; }
 .hero-meta { display: flex; gap: 24px; flex-wrap: wrap; font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
