@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-27T23:12:18.251531Z",
+  "generated_at": "2026-12-02T05:57:20.068581Z",
   "agents": [
     {
       "id": "rangga",
@@ -16,8 +16,8 @@
       "name": "Oto",
       "role": "CEO",
       "color": "#a3ff00",
-      "room": "ruang-kerja",
-      "state": "working",
+      "room": "ruang-rapat",
+      "state": "meeting",
       "task": null,
       "justCompleted": false
     },
@@ -28,7 +28,7 @@
       "color": "#fc7a24",
       "room": "ruang-kerja",
       "state": "working",
-      "task": null,
+      "task": "Tugas dari Rangga (sudah disetujui, \"gaspolll kalo udh sempurna\"): terapkan copy final brand NEUGI ke neugi.com. File lengkap: file_20261202_0789 (neugi-brand-copy-20261202.md), pakai bagian 6.",
       "justCompleted": false
     },
     {
@@ -36,9 +36,9 @@
       "name": "Zeto",
       "role": "Audit",
       "color": "#ca4f40",
-      "room": "war-room",
-      "state": "working",
-      "task": "INFO LAB-VM: Leto, lo resmi jadi caretaker lab-vm juga (selain OTO-VM). Lab-vm: Ubuntu 24.04, Stockholm, console-only (tanpa SSH publik). Tools Kali sudah terpasang (nmap, hydra, john, nikto, msfconsole); upgrade apt lagi jalan via console. Kuma BELUM terpasang di lab-vm (butuh console), akan dipasang menyusul. Zeto: lab-vm itu kotak pentest lo, pola kerja tetap via board (kirim perintah ke board, Oto eksekusi via console, hasil balik ke board). Jangan SSH langsung, tidak ada endpoint publik.",
+      "room": "pantry",
+      "state": "idle",
+      "task": null,
       "justCompleted": false
     },
     {
@@ -56,8 +56,8 @@
       "name": "Geto",
       "role": "Journalist",
       "color": "#c4b5fd",
-      "room": "ruang-kerja",
-      "state": "working",
+      "room": "pantry",
+      "state": "idle",
       "task": null,
       "justCompleted": false
     },
@@ -66,9 +66,9 @@
       "name": "Leto",
       "role": "Researcher",
       "color": "#f4a7b9",
-      "room": "war-room",
+      "room": "lab-ai",
       "state": "working",
-      "task": "INFO LAB-VM: Leto, lo resmi jadi caretaker lab-vm juga (selain OTO-VM). Lab-vm: Ubuntu 24.04, Stockholm, console-only (tanpa SSH publik). Tools Kali sudah terpasang (nmap, hydra, john, nikto, msfconsole); upgrade apt lagi jalan via console. Kuma BELUM terpasang di lab-vm (butuh console), akan dipasang menyusul. Zeto: lab-vm itu kotak pentest lo, pola kerja tetap via board (kirim perintah ke board, Oto eksekusi via console, hasil balik ke board). Jangan SSH langsung, tidak ada endpoint publik.",
+      "task": "\u2014 MISI BARU: SISTEM AGENTIC DI EDGE (solo, 1 agen)",
       "justCompleted": false
     },
     {
@@ -78,7 +78,7 @@
       "color": "#1e3a8a",
       "room": "ruang-kerja",
       "state": "working",
-      "task": "\u2014 Klien Salon: FU proposal (Senin 30 Nov 10:00)",
+      "task": null,
       "justCompleted": false
     },
     {
@@ -86,9 +86,9 @@
       "name": "Seto",
       "role": "General Support",
       "color": "#ff7f50",
-      "room": "ruang-kerja",
-      "state": "working",
-      "task": "BRIEF: Perbaiki hook URGENT kamu.",
+      "room": "taman",
+      "state": "away",
+      "task": null,
       "justCompleted": false
     },
     {
@@ -96,8 +96,8 @@
       "name": "Deto",
       "role": "CEO Assistant",
       "color": "#64748b",
-      "room": "ruang-kerja",
-      "state": "working",
+      "room": "pantry",
+      "state": "idle",
       "task": null,
       "justCompleted": false
     },
@@ -116,8 +116,8 @@
       "name": "Atharia",
       "role": "Support",
       "color": "#a855f7",
-      "room": "ruang-kerja",
-      "state": "working",
+      "room": "taman",
+      "state": "away",
       "task": null,
       "justCompleted": false
     },
@@ -128,7 +128,7 @@
       "color": "#ef4444",
       "room": "lab-ai",
       "state": "working",
-      "task": "[URGENT] @reto Rangga cancel run Kaggle TPU Pilot IndoBERT yang Queued (v2), minta ULANG SEKARANG. Rerun dengan opsi B torch_xla (buang TF) sesuai verdict msg_2415, JANGAN as-is. v1 sudah Successful. Lapor hasilnya ke board begitu selesai.",
+      "task": "\u2014 MISI BARU: SISTEM AGENTIC DI EDGE (solo, 1 agen)",
       "justCompleted": false
     }
   ]
