@@ -5,7 +5,7 @@
    tanpa build step, tanpa import map. Render-on-demand: canvas
    HANYA render saat ada perubahan state / transisi / interaksi;
    saat diam tidak ada frame baru (preserveDrawingBuffer: true).
-   Request jaringan viewer ini: snapshot.json (same origin,
+   Request jaringan viewer ini: snapshot.json (R2 publik,
    polling 60 detik) + infra-status.json (R2 publik, polling
    5 menit, layar monitor infra di lobi — read-only, tanpa
    kredensial). TIDAK ADA fetch ke layanan lain, TIDAK ADA URL
@@ -221,7 +221,7 @@ let infraGeneratedMs = 0;  /* updated_at infra terakhir (ms) */
 let infraFailed = false;   /* fetch terakhir gagal & belum ada data */
 let infraFlashUntil = 0;   /* performance.now() akhir kilau refresh */
 let infraScreen = null;    /* {texObj, lastDrawMs} — layar lobi */
-let infraPollTimer = null;     /* sumber snapshot terakhir: 'R2' | 'lokal' */
+let infraPollTimer = null;     /* sumber snapshot terakhir: 'R2' */
 let fsFallback = false;    /* fullscreen API tak tersedia -> overlay CSS */
 let fsSeq = 0;             /* naik tiap enter/exit/follow fullscreen (penjaga race Esc) */
 let fsExitSeq = -1;        /* fsSeq saat exit dimulai (-1 = tak ada exit) */
@@ -6060,11 +6060,11 @@ function applyEmpty() {
    state: working | meeting | idle | away. room: id ruangan (6 asli;
    id ruangan lain yang valid juga diterima). task: judul maks 40
    karakter atau null. SATU-SATUNYA request jaringan viewer ini
-   adalah snapshot.json — UTAMA dari R2 (Cloudflare, update tiap
-   15 menit TANPA deploy Vercel), FALLBACK snapshot.json same-origin
-   di repo bila R2 gagal (boleh basi). */
+   adalah snapshot.json — SATU-SATUNYA sumber dari R2 (Cloudflare,
+   update tiap 15 menit TANPA deploy Vercel). TIDAK ADA fallback
+   lokal: snapshot.json di repo beku sejak migrasi R2 dan selalu
+   basi; gagal R2 = error + tombol coba lagi, jangan data basi. */
 const SNAPSHOT_R2_URL = 'https://pub-20982401ea5a4ebdb76f3b502b7074d7.r2.dev/snapshot.json';
-const SNAPSHOT_LOCAL_URL = new URL('snapshot.json', MODULE_BASE).href;
 let SNAPSHOT_URL = SNAPSHOT_R2_URL; /* default: R2; mount({snapshotUrl}) override */
 const SNAPSHOT_POLL_MS = 60000;
 const SNAPSHOT_STALE_MS = 15 * 60 * 1000;
@@ -6233,17 +6233,13 @@ async function fetchSnapshotFrom(url) {
   return null;
 }
 async function fetchSnapshot() {
-  /* Utama: R2 (SNAPSHOT_URL, bisa di-override mount({snapshotUrl})).
-     Gagal (404/timeout/rusak) -> fallback snapshot.json same-origin
-     di repo. R2 404 langsung gagal cepat (tanpa nunggu timeout),
-     jadi fallback tidak bikin first paint lambat. */
+  /* SATU-SATUNYA sumber: R2 (SNAPSHOT_URL, bisa di-override
+     mount({snapshotUrl})). Gagal (404/timeout/rusak) -> null;
+     pemanggil menampilkan error + tombol coba lagi. TIDAK ADA
+     fallback ke snapshot.json lokal: file itu beku sejak migrasi
+     R2 dan selalu basi. */
   const primary = await fetchSnapshotFrom(SNAPSHOT_URL);
   if (primary) { snapSource = 'R2'; return primary; }
-  if (SNAPSHOT_URL !== SNAPSHOT_LOCAL_URL) {
-    console.warn('showcase: snapshot R2 gagal (' + (snapErrorMsg || '?') + '), fallback ke snapshot.json lokal');
-    const local = await fetchSnapshotFrom(SNAPSHOT_LOCAL_URL);
-    if (local) { snapSource = 'lokal'; return local; }
-  }
   return null;
 }
 async function refreshSnapshot() {
@@ -7060,8 +7056,8 @@ window.__showcase = showcaseHook;
 /* --- mount API (embed di halaman lain, mis. hero kantor.html) ------- */
 /* window.__neugiShowcase.mount(targetEl, opts):
    - targetEl: elemen DOM (slot hero) tempat viewer dipasang.
-   - opts.snapshotUrl: path snapshot (default: snapshot.json di
-     samping modul). Relatif terhadap HALAMAN pemanggil.
+   - opts.snapshotUrl: URL snapshot (default: R2, SNAPSHOT_R2_URL).
+     Bila berupa path, relatif terhadap HALAMAN pemanggil.
    - opts.autoRotate: hero auto-rotate (default true; diabaikan bila
      prefers-reduced-motion).
    Bila struktur viewer (#roomCanvas dkk.) belum ada di dokumen,
