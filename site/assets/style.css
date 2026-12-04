@@ -110,6 +110,12 @@ a:hover { background: var(--volt); text-decoration: none; }
   .post-list li:hover .arrow { background: var(--volt); }
 }
 
+/* ---------- pager (riset + arsip, dirender research.js) ---------- */
+.pager { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; align-items: center; }
+.pager a, .pager span { border: 2px solid var(--black); background: var(--cream); padding: 6px 12px; font-size: 15px; font-weight: 700; text-decoration: none; color: var(--black); }
+.pager a:hover { background: var(--volt); }
+.pager span[aria-current="page"] { background: var(--volt); }
+
 /* ---------- article ---------- */
 .article { padding: 48px 0 64px; }
 .article-head { max-width: 760px; }

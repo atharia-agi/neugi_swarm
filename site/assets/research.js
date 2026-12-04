@@ -5,9 +5,11 @@
    file statisnya sendiri dan tetap dibuka dari sana.
    Status: 'published' = riset tim (tampil di /riset);
    'archived' = berita lama (tampil di /arsip, artikelnya tetap bisa
-   dibuka). Tanpa dependensi, tanpa build step. */
+   dibuka). Paginasi: 15 item/halaman, halaman lewat ?page=N (tanpa
+   data-research-limit). Tanpa dependensi, tanpa build step. */
 (function () {
   var RESEARCH_URL = 'https://pub-20982401ea5a4ebdb76f3b502b7074d7.r2.dev/research.json';
+  var PER_PAGE = 15;
   var MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
     'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
@@ -34,15 +36,62 @@
     return n;
   }
 
+  function pageFromUrl() {
+    var p = parseInt(new URLSearchParams(location.search).get('page') || '1', 10);
+    return isNaN(p) || p < 1 ? 1 : p;
+  }
+
+  function pageHref(n) {
+    return location.pathname + (n > 1 ? '?page=' + n : '');
+  }
+
+  function renderPager(ul, page, totalPages) {
+    var old = ul.parentNode.querySelector('.pager');
+    if (old) old.parentNode.removeChild(old);
+    if (totalPages <= 1) return;
+    var nav = el('nav', 'pager');
+    nav.setAttribute('aria-label', 'Halaman riset');
+    if (page > 1) {
+      var prev = el('a', null, '← Sebelumnya');
+      prev.setAttribute('href', pageHref(page - 1));
+      nav.appendChild(prev);
+    }
+    for (var n = 1; n <= totalPages; n++) {
+      if (n === page) {
+        var cur = el('span', null, String(n));
+        cur.setAttribute('aria-current', 'page');
+        nav.appendChild(cur);
+      } else {
+        var a = el('a', null, String(n));
+        a.setAttribute('href', pageHref(n));
+        nav.appendChild(a);
+      }
+    }
+    if (page < totalPages) {
+      var next = el('a', null, 'Berikutnya →');
+      next.setAttribute('href', pageHref(page + 1));
+      nav.appendChild(next);
+    }
+    ul.parentNode.insertBefore(nav, ul.nextSibling);
+  }
+
   function renderList(ul, items) {
     var limit = parseInt(ul.getAttribute('data-research-limit') || '0', 10);
     var want = ul.getAttribute('data-research-status') || 'published';
     var filtered = items.filter(function (it) { return it.status === want; });
-    var show = limit > 0 ? filtered.slice(0, limit) : filtered;
+    var show, start = 0, page = 1, totalPages = 1;
+    if (limit > 0) {
+      show = filtered.slice(0, limit);
+    } else {
+      totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+      page = Math.min(pageFromUrl(), totalPages);
+      start = (page - 1) * PER_PAGE;
+      show = filtered.slice(start, start + PER_PAGE);
+    }
     ul.textContent = '';
     show.forEach(function (item, i) {
       var li = el('li');
-      li.appendChild(el('span', 'num', ('0' + (i + 1)).slice(-2)));
+      li.appendChild(el('span', 'num', ('0' + (start + i + 1)).slice(-2)));
       li.appendChild(el('span', 'date', shortDate(item.date)));
       var div = el('div');
       var h3 = el('h3');
@@ -58,6 +107,7 @@
       li.appendChild(el('span', 'arrow', '→'));
       ul.appendChild(li);
     });
+    renderPager(ul, page, totalPages);
   }
 
   function renderArticle() {
