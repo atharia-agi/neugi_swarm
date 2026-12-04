@@ -6267,8 +6267,8 @@ async function refreshSnapshot() {
 }
 
 /* --- Layar monitor infra di lobi (28 Nov 2026) -------------------- */
-/* Rangga: "Layar aja tp yg keren d lobby" + label seragam "OTO-VM"
-/  "LAB-VM" (huruf besar + hyphen) + efek inference supaya layar
+/* Rangga: "Layar aja tp yg keren d lobby" + label seragam "TEAM-VM"
+/  "TEST-VM" (huruf besar + hyphen) + efek inference supaya layar
    hidup. Data dari infra-status.json publik di R2 (pipeline
    infra_status.py, refresh 5 menit) — read-only, tanpa kredensial.
    Bila JSON basi (>15 menit) atau fetch gagal, layar menampilkan
@@ -6284,7 +6284,7 @@ const INFRA_POLL_MS = 5 * 60 * 1000;
 const INFRA_STALE_MS = 15 * 60 * 1000;
 const INFRA_TIMEOUT_MS = 15000;
 const INFRA_W = 1024, INFRA_H = 480;
-/* Label pendek monitor OTO-VM (9 monitor Kuma) — nama lengkap dari
+/* Label pendek monitor TEAM-VM (9 monitor Kuma) — nama lengkap dari
    JSON dipetakan ke label mungil supaya muat di kartu. */
 const INFRA_MON_SHORT = {
   'neugi.com': 'neugi.com', 'Backroom': 'Backroom',
@@ -6379,12 +6379,12 @@ function drawInfraScreen(g, w, h, t) {
     g.fillText('Terakhir: ' + infraHHMM(infraData.updated_at) + ' WIB', w / 2, 250);
     g.fillText('Menunggu pembaruan otomatis.', w / 2, 288);
   } else {
-    /* Dua kartu VM berdampingan (OTO-VM | LAB-VM). */
+    /* Dua kartu VM berdampingan (TEAM-VM | TEST-VM). */
     const cardW = 484, cardY = 78;
     g.fillStyle = TRACK; g.fillRect(511, cardY + 8, 1, 332);
     const cards = [
-      { x: 16, vm: infraVm(infraData, 'OTO-VM') },
-      { x: 524, vm: infraVm(infraData, 'LAB-VM') },
+      { x: 16, vm: infraVm(infraData, 'TEAM-VM') },
+      { x: 524, vm: infraVm(infraData, 'TEST-VM') },
     ];
     for (const { x, vm } of cards) {
       const up = !!(vm && vm.status === 'up');

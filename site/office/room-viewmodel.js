@@ -442,7 +442,7 @@ export const LANE_HOME = {
   zeto: 'war-room',       /* audit keamanan — ruang audit */
   neto: 'war-room',       /* CRO — meja trading */
   geto: 'ruang-kerja',    /* wartawan — meja newsroom */
-  leto: 'lab-ai',         /* server/API — Evolution API maintainer + OTO-VM caretaker, dekat rak server (Rangga 26 Nov 10:23) */
+  leto: 'lab-ai',         /* server/API — Evolution API maintainer + TEAM-VM caretaker, dekat rak server (Rangga 26 Nov 10:23) */
   ceto: 'ruang-kerja',    /* sales — meja sales */
   seto: 'ruang-kerja',    /* dukungan umum — meja kerja */
   deto: 'ruang-kerja',    /* asisten CEO — meja kerja */
