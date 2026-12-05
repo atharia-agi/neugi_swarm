@@ -7093,8 +7093,8 @@ const SHOWCASE_CSS = `
 #roomPortraits .portrait{flex:none;display:flex;flex-direction:column;align-items:center;gap:.15rem;min-width:64px;padding:.3rem .2rem .25rem;background:transparent;color:#e6e6e6;border:1px solid #2d333b;border-radius:8px;cursor:pointer}
 #roomPortraits .portrait .mini-avatar svg{width:56px;height:60px;display:block}
 #roomPortraits .portrait .mini-avatar img{width:56px;height:60px;display:block}
-#roomPortraits .portrait .portrait-name{font-size:10px;line-height:1.2;color:#e6e6e6}
-#roomPortraits .portrait .portrait-role{font-size:10px;line-height:1.2;color:#9aa0a6}
+#roomPortraits .portrait .portrait-name{font-size: 10px;line-height:1.2;color:#e6e6e6}
+#roomPortraits .portrait .portrait-role{font-size: 10px;line-height:1.2;color:#9aa0a6}
 @media (max-width:700px){#stageHero{height:340px}.bubble .txt,.bubble .time{display:none}.bubble .nm{display:inline}.hero-actions{flex-direction:column;align-items:flex-start}#roomFollowCard{max-width:min(340px,calc(100vw - 16px)) !important}}
 `;
 function ensureShowcaseCss() {
