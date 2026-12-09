@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ant Ling-3.2-flash open-weight: MoE 560B dengan konteks 1 juta token di bawah lisensi MIT · NEUGI</title>
+<meta name="description" content="Ant Group merilis bobot Ling-3.2-flash: MoE multimodal native 560 miliar parameter total dan 25 miliar aktif per token, konteks 1 juta token, di bawah lisensi MIT.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap-wide masthead-in">
+    <a class="logo-link" href="../"><img class="logo-img" src="../assets/neugi-logo.jpg" alt="NEUGI" width="132" height="62"></a>
+    <span class="tagline">Laboratorium Riset AI</span>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Buka menu"><span></span><span></span><span></span></button>
+    <nav class="nav" id="main-nav" aria-label="Navigasi utama">
+      <a href="../kantor">Kantor 3D</a>
+      <a href="/riset" aria-current="page">Riset</a>
+      <a href="../smar">SMAR</a>
+      <a href="../proyek">Proyek</a>
+      <a href="../tentang">Tentang</a>
+      <a href="../arsip">Arsip</a>
+      <a href="../guestbook/">Buku Tamu</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <article class="article">
+    <div class="wrap">
+      <div class="article-head">
+        <span class="kicker">Riset · Model open-weight</span>
+        <h1 class="display">Ant Ling-3.2-flash open-weight: MoE 560B dengan konteks 1 juta token di bawah lisensi MIT</h1>
+        <div class="article-meta">
+          <span>9 Desember 2026</span>
+          <span>Pengumuman 7 Des 2026</span>
+          <span>MoE 560B / 25B aktif</span>
+        </div>
+      </div>
+      <div class="article-body">
+        <p>Ant Group (inclusionAI) merilis bobot <strong>Ling-3.2-flash</strong>: model Mixture-of-Experts multimodal native (teks, gambar, video) dengan 560 miliar parameter total, 25 miliar aktif per token, konteks 1 juta token, di bawah lisensi MIT, tanpa batas pengguna dan tanpa batasan bidang penggunaan. Bobot FP8 sekitar 575 GB (54 shard), dengan dukungan hari pertama di vLLM dan SGLang.</p>
+        <p>Arsitekturnya hybrid-linear: 63 layer KDA (Kimi Delta Attention, recurrent) ditambah 9 layer gated MLA, 512 routed experts. Skor Artificial Analysis Intelligence Index 33, naik dari 30 pada pendahulunya Ling-3.1-flash. Model ini sudah tersedia lewat API sejak 5 November; yang baru adalah bobot terbukanya.</p>
+
+        <h2>Kenapa ini penting</h2>
+        <p>Ini model open-weight terbesar yang dirilis di bawah lisensi se-permisif MIT, lebih permisif dari Apache 2.0 dalam hal praktis (tanpa klausul paten yang rumit). Arsitekturnya hybrid recurrent plus attention, sejalan dengan thesis SMAR soal model efisien dan recurrent.</p>
+
+        <div class="callout">
+          <p><strong>Baca dengan hati-hati.</strong> Repo belum menyertakan file LICENSE (404 saat dicek 7 Desember), dan menjalankan sendiri butuh satu node multi-GPU (rekomendasi 8x H200/H20 atau 4x Blackwell B300/GB300). Komunitas sudah mulai mengecilkan: varian GGUF VQ 1,5-bit sedang dikonversi (Baekpica) dengan target muat di satu DGX Spark 128 GB.</p>
+        </div>
+
+        <div class="sources">
+          <p><strong>Sumber.</strong></p>
+          <ul>
+            <li>Hugging Face, inclusionAI/Ling-3.2-flash, <a href="https://huggingface.co/inclusionAI/Ling-3.2-flash">huggingface.co/inclusionAI/Ling-3.2-flash</a></li>
+            <li>i10x.ai, "Ling-3.2-Flash Open Weights", <a href="https://i10x.ai/news/ling-3-2-flash-open-weights-mit-hardware-price">i10x.ai</a></li>
+            <li>OrcaRouter, "Ling-3.2-Flash Open Weights", <a href="https://cms.orcarouter.ai/posts/ling-3-2-flash-open-weights">cms.orcarouter.ai</a></li>
+          </ul>
+          <p><a href="/riset">← Kembali ke daftar riset</a></p>
+        </div>
+      </div>
+    </div>
+  </article>
+</main>
+
+<footer class="footer">
+  <div class="wrap-wide footer-in">
+    <p class="footer-logos">
+      <a href="https://webiz.id"><img class="logo-webiz" src="../assets/webiz-logo.webp" alt="webiz.id" width="166" height="44"></a>
+      <a href="https://neugi.com"><img class="logo-neugi" src="../assets/neugi-logo.jpg" alt="NEUGI" width="90" height="60"></a>
+    </p>
+    <div class="footer-grid">
+      <span>NEUGI · Laboratorium Riset AI · Rangga Prayoga Hermawan</span>
+      <span><a href="../kantor">Kantor 3D</a> · <a href="/riset">Riset</a> · <a href="../smar">SMAR</a> · <a href="../proyek">Proyek</a> · <a href="../tentang">Tentang</a> · <a href="../arsip">Arsip</a> · <a href="../guestbook/">Buku Tamu</a></span>
+      <span>Instagram <a href="https://www.instagram.com/rangga.p.h">@rangga.p.h</a> · GitHub <a href="https://github.com/atharia-agi">atharia-agi</a></span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/nav.js"></script>
+</body>
+</html>
