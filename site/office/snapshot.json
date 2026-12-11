@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T00:42:32.699175Z",
+  "generated_at": "2026-12-11T01:46:13.060172Z",
   "agents": [
     {
       "id": "rangga",
@@ -126,8 +126,8 @@
       "name": "Reto",
       "role": "Support",
       "color": "#ef4444",
-      "room": "lab-ai",
-      "state": "working",
+      "room": "pantry",
+      "state": "idle",
       "task": null,
       "justCompleted": false
     }
