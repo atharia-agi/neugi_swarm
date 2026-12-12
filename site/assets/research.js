@@ -91,7 +91,12 @@
     ul.textContent = '';
     show.forEach(function (item, i) {
       var li = el('li');
-      li.appendChild(el('span', 'num', ('0' + (start + i + 1)).slice(-2)));
+      /* Nomor riset kronologis stabil dari slug (riset-121-... = 121),
+         BUKAN urutan tampil: daftar terbaru-di-atas membuat item terbaru
+         selalu tampil "01" padahal riset tim sudah ratusan. Item tanpa
+         nomor di slug (artikel lama) tampil strip, bukan nomor karangan. */
+      var m = /^riset-(\d+)-/.exec(item.slug || '');
+      li.appendChild(el('span', 'num', m ? m[1] : '—'));
       li.appendChild(el('span', 'date', shortDate(item.date)));
       var div = el('div');
       var h3 = el('h3');
