@@ -323,7 +323,7 @@ html{zoom:.8}
      <a class="btn ghost" href="/riset"><svg class="ic"><use href="#i-book"/></svg><span data-i18n="cta_riset"></span></a>
     </div>
     <div class="telemetry" aria-hidden="true">
-     <div><b>122</b><span data-i18n="t_riset"></span></div>
+     <div><b data-research-latest>--</b><span data-i18n="t_riset"></span></div>
      <div><b>3,46 GB</b><span>SMAR Zero</span></div>
      <div><b>13</b><span data-i18n="t_crew"></span></div>
      <div><b>2025</b><span data-i18n="t_since"></span></div>
@@ -375,7 +375,7 @@ html{zoom:.8}
     </div>
     <a class="more" href="/riset"><span data-i18n="semua_riset"></span><svg class="ic"><use href="#i-arrow"/></svg></a>
    </div>
-   <ul class="post-list" id="post-list"></ul>
+   <ul class="post-list" id="post-list" data-research-list data-research-limit="3"></ul>
   </div>
  </section>
 
@@ -431,6 +431,7 @@ html{zoom:.8}
 </footer>
 
 <script src="/assets/neugi-home.js"></script>
+<script src="/assets/research.js"></script>
 <script src="/assets/viewer.js"></script>
 </body>
 </html>

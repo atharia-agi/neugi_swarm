@@ -1,4 +1,4 @@
-/* research.js — render riset dari research.json di R2 (CMS).
+/* research.js: render riset dari research.json di R2 (CMS).
    Daftar statis di HTML tetap jadi fallback (SEO + tanpa JS + R2 mati):
    daftar HANYA diganti bila fetch JSON berhasil. Item baru (url null)
    dibuka lewat template riset/artikel?slug=. Item lama punya url
@@ -12,10 +12,13 @@
   var PER_PAGE = 15;
   var MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
     'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  var MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   function shortDate(iso) {
     var p = iso.split('-');
-    return parseInt(p[2], 10) + ' ' + MONTHS_SHORT[parseInt(p[1], 10) - 1] + ' ' + p[0];
+    var en = (window.__neugiLang || localStorage.getItem('neugi-ship-lang') || 'en') === 'en';
+    return parseInt(p[2], 10) + ' ' + (en ? MONTHS_EN : MONTHS_SHORT)[parseInt(p[1], 10) - 1] + ' ' + p[0];
   }
 
   function articleHref(item) {
@@ -140,7 +143,7 @@
       if (h1) h1.textContent = item.title;
       if (meta) meta.textContent = item.date_label || shortDate(item.date);
       /* body_html berasal dari JSON yang ditulis Oto sendiri (sama
-         tingkat kepercayaannya dengan file statis) — sengaja innerHTML. */
+         tingkat kepercayaannya dengan file statis), sengaja innerHTML. */
       body.innerHTML = item.body_html;
     });
   }
@@ -151,6 +154,10 @@
       fetchResearch().then(function (items) {
         if (!items) return;
         lists.forEach(function (ul) { renderList(ul, items); });
+        var pub = items.filter(function (it) { return it.status === 'published'; });
+        var latest = null;
+        pub.forEach(function (it) { var m = /^riset-(\d+)-/.exec(it.slug || ''); if (m && (!latest || +m[1] > latest)) latest = +m[1]; });
+        document.querySelectorAll('[data-research-latest]').forEach(function (n) { if (latest) n.textContent = latest; });
         document.addEventListener('neugi-lang', function(){ lists.forEach(function(ul){ renderList(ul, items); }); });
       });
     }

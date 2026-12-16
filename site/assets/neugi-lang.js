@@ -39,9 +39,10 @@ function init(){
  var tb=document.createElement("button"); tb.id="theme-btn"; tb.type="button"; tb.textContent=theme==="dark"?"Light":"Dark";
  tb.setAttribute("aria-label","Theme / Tema");
  tb.onclick=function(){theme=theme==="dark"?"light":"dark";localStorage.setItem("neugi-ship-theme",theme);document.documentElement.dataset.theme=theme;tb.textContent=theme==="dark"?"Light":"Dark";};
- head.appendChild(tb);
  var toggle=head.querySelector(".nav-toggle");
- if(toggle)head.insertBefore(b,toggle); else head.appendChild(b);
+ var wrap=document.createElement("span"); wrap.className="toggles";
+ wrap.appendChild(b); wrap.appendChild(tb);
+ if(toggle){head.insertBefore(wrap,toggle); wrap.appendChild(toggle);} else head.appendChild(wrap);
  apply();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();

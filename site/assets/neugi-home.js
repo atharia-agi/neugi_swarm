@@ -6,22 +6,6 @@ const CREW=[
  ["Ceto","#3b82c4","Sales","Sales"],["Seto","#ff7f50","Housekeeping","Housekeeping"],
  ["Meto","#16a34a","Lead Newsroom","Newsroom Lead"],["Atharia","#a855f7","Bounty & Audit","Bounty & Audit"],
  ["Reto","#ef4444","Builder","Builder"]];
-const POSTS=[
- {num:"122",id_d:"13 Des 2026",en_d:"13 Dec 2026",href:"/riset/artikel?slug=riset-122-idroid",
-  id_t:"iDroid: iOS Jalan Native di Dalam Aplikasi Android, Tanpa Emulator",
-  en_t:"iDroid: iOS Running Natively Inside an Android App, No Emulator",
-  id_p:"10.095 bintang dalam empat hari dan GPL-3.0, tetapi firmware iOS-nya tetap milik Apple dan lisensinya hanya untuk perangkat Apple.",
-  en_p:"10,095 stars in four days and GPL-3.0, but the iOS firmware still belongs to Apple and its license covers Apple devices only."},
- {num:"121",id_d:"13 Des 2026",en_d:"13 Dec 2026",href:"/riset/artikel?slug=riset-121-openbot",
-  id_t:"OpenBot: Workspace AI Coworker Self-Hosted dengan Audit dan Policy Fail-Closed",
-  en_t:"OpenBot: A Self-Hosted AI Coworker Workspace with Audit and Fail-Closed Policy",
-  id_p:"15.508 bintang dan MIT untuk templatenya, tetapi Intelligence di belakangnya berlisensi terpisah dan produksi Kubernetes berbayar.",
-  en_p:"15,508 stars and MIT for the template, but the Intelligence behind it is separately licensed and Kubernetes production is paid."},
- {num:"120",id_d:"12 Des 2026",en_d:"12 Dec 2026",href:"/riset/artikel?slug=riset-120-awesome-design-md",
-  id_t:"awesome-design-md: Design System Merek Terkenal dalam Satu File Markdown",
-  en_t:"awesome-design-md: Famous Brand Design Systems in a Single Markdown File",
-  id_p:"Koleksi 134 DESIGN.md dari merek terkenal dengan 139.387 bintang: salin satu file ke proyek dan agen coding langsung tahu gaya visualnya, dengan caveat merek dan akurasi yang perlu dibaca.",
-  en_p:"A collection of 134 DESIGN.md files from famous brands with 139,387 stars: copy one file into a project and a coding agent knows the visual style, with brand and accuracy caveats worth reading."}];
 const FAQ=[
  {id_q:"Apa itu NeuGI?",en_q:"What is NeuGI?",
   id_a:"NeuGI adalah Laboratorium Riset AI yang didirikan Rangga Prayoga Hermawan pada 2025. Fokusnya AI lokal dan terbuka untuk Indonesia: model, framework agen, suara, riset publik, dan produk yang bisa diperiksa buktinya. Prinsipnya sederhana, riset dulu, klaim belakangan.",
@@ -36,8 +20,8 @@ const FAQ=[
   id_a:"Satu suara utama SWARAI sudah berjalan. Training lanjutan sedang disiapkan untuk keluarga 18 suara unik, masing-masing dengan bahan sekitar 4 jam berlisensi bersih. Suara yang belum lolos QA tidak akan dirilis hanya demi mengejar jumlah.",
   en_a:"One main SWARAI voice is already running. Further training is being prepared for a family of 18 unique voices, each with about 4 hours of cleanly licensed material. Voices that have not passed QA will not be released just to chase numbers."},
  {id_q:"Apa saja yang sudah bisa dicoba publik?",en_q:"What can the public already try?",
-  id_a:'DigiDam, game khodam digital 3D, live versi R143 di <a href="https://digidam.neugi.com">digidam.neugi.com</a>. Rekap 2026, alat rekap tahun untuk kreator dan UMKM, live di <a href="https://rekap-2026.netlify.app">rekap-2026.netlify.app</a>. Riset publik sudah sampai Riset 122 di halaman <a href="/riset">Riset</a>.',
-  en_a:'DigiDam, a 3D digital khodam game, is live at version R143 on <a href="https://digidam.neugi.com">digidam.neugi.com</a>. Rekap 2026, a year-in-review tool for creators and small businesses, is live at <a href="https://rekap-2026.netlify.app">rekap-2026.netlify.app</a>. Public research has reached Research 122 on the <a href="/riset">Research</a> page.'},
+  id_a:'DigiDam, game khodam digital 3D, live versi R143 di <a href="https://digidam.neugi.com">digidam.neugi.com</a>. Rekap 2026, alat rekap tahun untuk kreator dan UMKM, live di <a href="https://rekap-2026.netlify.app">rekap-2026.netlify.app</a>. Riset publik terbaru ada di halaman <a href="/riset">Riset</a>.',
+  en_a:'DigiDam, a 3D digital khodam game, is live at version R143 on <a href="https://digidam.neugi.com">digidam.neugi.com</a>. Rekap 2026, a year-in-review tool for creators and small businesses, is live at <a href="https://rekap-2026.netlify.app">rekap-2026.netlify.app</a>. The latest public research is on the <a href="/riset">Research</a> page.'},
  {id_q:"Apakah kode NeuGI terbuka?",en_q:"Is NeuGI code open?",
   id_a:'Sebagian ya. Perkakas audit dengan bukti yang bisa diperiksa, termasuk Continuity Auditor, Squad Brain Audit, Sales History Auditor, dan Slippage Audit, terbuka di <a href="https://github.com/neugi-lab">github.com/neugi-lab</a> lengkap dengan hasil dan CI. Komponen yang belum siap dibuka tidak kami klaim terbuka.',
   en_a:'Partly, yes. Audit tools with checkable evidence, including Continuity Auditor, Squad Brain Audit, Sales History Auditor, and Slippage Audit, are open at <a href="https://github.com/neugi-lab">github.com/neugi-lab</a> complete with results and CI. Components not ready to open are not claimed as open.'},
@@ -90,7 +74,7 @@ founder_p:"Independent researcher behind SMAR and NeuGI."}};
 let lang=localStorage.getItem("neugi-ship-lang")||"en";
 let theme=localStorage.getItem("neugi-ship-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
 function render(){
- document.documentElement.lang=lang;
+ document.documentElement.lang=lang;window.__neugiLang=lang;
  document.documentElement.dataset.theme=theme;
  document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=T[lang][el.dataset.i18n]||""});
  document.getElementById("h1").innerHTML=T[lang].h1;
@@ -98,17 +82,13 @@ function render(){
  document.querySelector("#theme-btn use").setAttribute("href",theme==="dark"?"#i-sun":"#i-moon");
  document.getElementById("crew").innerHTML=CREW.map(c=>
   `<div class="who"><span class="hex" style="background:${c[1]}"></span><strong>${c[0]}</strong><span class="role">· ${lang==="id"?c[2]:c[3]}</span></div>`).join("");
- document.getElementById("post-list").innerHTML=POSTS.map(p=>
-  `<li><span class="num">${p.num}</span><span class="date">${lang==="id"?p.id_d:p.en_d}</span>
-   <div class="post-body"><h3><a href="${p.href}">${lang==="id"?p.id_t:p.en_t}</a></h3><p>${lang==="id"?p.id_p:p.en_p}</p></div>
-   <span class="arrow"><svg class="ic"><use href="#i-arrow"/></svg></span></li>`).join("");
  document.getElementById("faq").innerHTML=FAQ.map((f,i)=>
   `<details class="faq-item"${i===0?" open":""}><summary><svg class="ic"><use href="#i-chev"/></svg>${lang==="id"?f.id_q:f.en_q}</summary><p>${lang==="id"?f.id_a:f.en_a}</p></details>`).join("");
  const nav=[["/kantor","nav_kantor"],["/riset","nav_riset"],["/smar",null],["/proyek","nav_proyek"],["/tentang","nav_tentang"],["/arsip","nav_arsip"],["guestbook/","nav_tamu"]];
  document.getElementById("footer-nav").innerHTML=nav.map(n=>
   `<a href="${n[0]}">${n[1]?T[lang][n[1]]:"SMAR"}</a>`).join(" · ");
 }
-document.getElementById("lang-btn").onclick=()=>{lang=lang==="id"?"en":"id";localStorage.setItem("neugi-ship-lang",lang);render()};
+document.getElementById("lang-btn").onclick=()=>{lang=lang==="id"?"en":"id";localStorage.setItem("neugi-ship-lang",lang);render();document.dispatchEvent(new CustomEvent("neugi-lang",{detail:lang}))};
 const menuBtn=document.getElementById("menu-btn"),mainNav=document.getElementById("main-nav");
 function setMenu(open){mainNav.classList.toggle("open",open);menuBtn.setAttribute("aria-expanded",open)}
 menuBtn.onclick=()=>setMenu(!mainNav.classList.contains("open"));
