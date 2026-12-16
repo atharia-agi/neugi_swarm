@@ -261,6 +261,15 @@ footer{border-top:2px solid var(--accent)}
  html{scroll-behavior:auto}
 }
 ::selection{background:var(--accent);color:var(--on-accent)}
+
+#office-viewer-slot{min-height:0}
+#office-viewer-slot:empty{display:none}
+#office-viewer-slot canvas{display:block;max-width:100%}
+.github-row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;border-top:1px solid var(--soft);margin-top:18px;padding-top:16px;font-size:13px}
+.github-row b{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--accent-ink)}
+.github-row a{text-decoration:none;font-weight:700}
+.github-row a:hover{color:var(--accent-ink)}
+html{zoom:.8}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet"></head>
 <body>
@@ -294,7 +303,7 @@ footer{border-top:2px solid var(--accent)}
    <a href="guestbook/" data-i18n="nav_tamu"></a>
   </nav>
   <span class="toggles">
-   <button id="lang-btn" aria-label="Switch language / Ganti bahasa">EN</button>
+   <button id="lang-btn" aria-label="Switch language / Ganti bahasa">ID</button>
    <button id="theme-btn" aria-label="Tema"><svg class="ic"><use href="#i-sun"/></svg></button>
    <button id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
   </span>
@@ -327,20 +336,8 @@ footer{border-top:2px solid var(--accent)}
      <span class="chip" data-i18n="viewer_chip"></span>
      <span class="clock">ID <b id="clock">--:--:--</b> WIB</span>
     </div>
-    <div class="ship" aria-hidden="true">
-     <svg viewBox="0 0 520 150" fill="none" stroke="currentColor" stroke-width="1.6">
-      <ellipse cx="260" cy="75" rx="238" ry="52" stroke-dasharray="3 7" opacity=".55"/>
-      <ellipse cx="260" cy="75" rx="170" ry="34" opacity=".4"/>
-      <path d="M260 18 L322 62 L300 122 L260 104 L220 122 L198 62 Z"/>
-      <path d="M198 62 L128 92 L168 104 M322 62 L392 92 L352 104"/>
-      <circle cx="260" cy="66" r="17"/><circle cx="260" cy="66" r="5" fill="currentColor" class="pulse"/>
-      <path d="M260 104 V132 M238 122 L228 140 M282 122 L292 140"/>
-      <circle cx="86" cy="48" r="4"/><circle cx="434" cy="48" r="4"/>
-      <circle cx="128" cy="112" r="3"/><circle cx="392" cy="112" r="3"/>
-      <path d="M40 75 H86 M434 75 H480" opacity=".6"/>
-     </svg>
-    </div>
-    <div class="crew" id="crew"></div>
+    <div id="office-viewer-slot"></div>
+    <div class="crew" id="crew" data-fallback></div>
     <div class="viewer-bar"><a href="/kantor"><span data-i18n="viewer_link"></span><svg class="ic"><use href="#i-arrow"/></svg></a></div>
    </div>
   </div>
@@ -429,9 +426,11 @@ footer{border-top:2px solid var(--accent)}
    <span id="footer-nav"></span>
    <span>Instagram <a href="https://www.instagram.com/rangga.p.h">@rangga.p.h</a> · GitHub <a href="https://github.com/atharia-agi">atharia-agi</a></span>
   </div>
+   <div class="github-row"><b>GITHUB</b><a href="https://github.com/neugi-lab">neugi-lab</a><a href="https://github.com/neugi-lab/continuity-auditor">continuity-auditor</a><a href="https://github.com/neugi-lab/squad-brain-audit">squad-brain-audit</a><a href="https://github.com/neugi-lab/sales-history-auditor">sales-history-auditor</a><a href="https://github.com/neugi-lab/slippage-audit">slippage-audit</a><a href="https://github.com/atharia-agi">atharia-agi</a></div>
  </div>
 </footer>
 
 <script src="/assets/neugi-home.js"></script>
+<script src="/assets/viewer.js"></script>
 </body>
 </html>

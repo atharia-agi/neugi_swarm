@@ -260,3 +260,36 @@ a:hover { background: var(--volt); text-decoration: none; }
   .article-body table { font-size: 12px; }
   .article-body th, .article-body td { padding: 6px 8px; }
 }
+
+/* Spaceship tech theme, 16 Dec 2026: same selectors and content, new skin.
+   Accent is the logo green #8df504. No em dash in copy. */
+:root{--volt:#8df504;--cream:#e9ede4;--black:#070908;--olive:#1d2b12;--paper:#0a0c0a;--ink-soft:#a7b0a2;--line:#2a3328}
+html{overflow-x:clip}
+body{background:var(--paper);color:var(--cream);font-family:"Chakra Petch",sans-serif;overflow-x:clip}
+a{color:var(--cream)}
+a:hover{background:var(--volt);color:#070908}
+.display,.section-head h2,.article-body h2,.viewer-frame .big,.post-list .arrow{font-family:"Orbitron",sans-serif;font-weight:800;letter-spacing:.5px}
+.num,.kicker,.tagline,.article-meta,.post-list .date,.agent .role,.contact-list .label{font-family:"JetBrains Mono",monospace}
+.masthead{background:#070908;border-bottom:1px solid var(--volt);color:var(--cream)}
+.nav a{color:var(--cream)} .nav a:hover,.nav a[aria-current="page"]{color:var(--volt);border-bottom-color:var(--volt);background:none}
+.kicker{color:var(--volt)} .kicker::before{background:var(--volt);border-color:var(--volt);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.section-head,.article-meta,.proj,.faq-item,.sources{border-color:#2a3328}
+.post-list li,.agent,.founder,.callout,.archive-note,.badge,.pager a,.pager span{background:#101410;border:1px solid #2a3328;color:var(--cream);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.post-list li:hover{box-shadow:6px 6px 0 #1d2b12}
+.post-list .num{background:var(--volt);color:#070908;border-color:var(--volt)}
+.post-list p,.small,.agent .role,.founder .role,.contact-list .label{color:var(--ink-soft)}
+.callout{border-left:4px solid var(--volt)}
+.article-body th{background:#101410} .article-body th,.article-body td,.spec-table th,.spec-table td,.contact-list li{border-color:#2a3328}
+.viewer{background:#070908;color:var(--cream);border:1px solid var(--volt);box-shadow:8px 8px 0 #1d2b12}
+.viewer-frame .chip{background:var(--volt);color:#070908}
+.viewer-bar,.viewer-fallback{border-top-color:#2a3328}
+#office-viewer-slot:empty{display:none}
+#office-viewer-slot canvas{display:block;max-width:100%}
+.footer{background:#070908;color:var(--cream);border-top:1px solid var(--volt)}
+.footer-grid{border-top-color:#2a3328} .footer-grid a{color:var(--cream)}
+.badge.volt{background:var(--volt);color:#070908;border-color:var(--volt)}
+.hero h1 .volt{background:var(--volt);color:#070908;box-shadow:4px 4px 0 #1d2b12}
+:focus-visible{outline:2px solid var(--volt);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+html{zoom:.8}

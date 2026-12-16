@@ -87,7 +87,7 @@ about_p:"NEUGI (Neu General Intelligence) was founded by Rangga Prayoga Hermawan
 callout:"Founded 2025 · Solo founder · SMAR Zero 3.46 GB · SWARAI · DigiDam · webiz.id",
 link_email:"Contact by email (rangga@neugi.com)",
 founder_p:"Independent researcher behind SMAR and NeuGI."}};
-let lang=localStorage.getItem("neugi-ship-lang")||"id";
+let lang=localStorage.getItem("neugi-ship-lang")||"en";
 let theme=localStorage.getItem("neugi-ship-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
 function render(){
  document.documentElement.lang=lang;
