@@ -81,15 +81,15 @@
     '.fd-row button:disabled{opacity:.4;cursor:default}',
     '.fd-disclaimer{color:var(--fd-muted);font-size:11.5px;line-height:1.5;margin:14px 0 0;text-align:center}',
     /* mobile: popup ringkas, tidak menutupi layar, teks kecil */
-    '@media (max-width:640px){#fd-fab{right:14px;bottom:14px;padding:12px 16px;font-size:14px}',
-    '#fd-panel{right:14px;bottom:76px;width:min(340px,78vw);padding:14px;border-radius:14px}',
-    '#fd-panel h2{font-size:15px}#fd-panel .fd-sub{font-size:11.5px}',
-    '.fd-orb{width:48px;height:48px;margin:10px auto 6px}.fd-orb svg{width:26px;height:26px}',
-    '#fd-status{font-size:14px}#fd-history{max-height:96px;overflow-y:auto;margin:10px 0 2px}',
-    '.fd-turn{font-size:12.5px;padding:7px 10px}.fd-turn b{font-size:10px}',
-    '#fd-caption{font-size:12.5px;min-height:32px;margin:6px 0 10px}',
-    '.fd-row button{padding:10px 8px;font-size:13px}',
-    '.fd-disclaimer{font-size:10.5px;margin:10px 0 0}}',
+    '@media (max-width:640px){#fd-fab{right:10px;bottom:10px;padding:10px 13px;font-size:13px;gap:7px}#fd-fab svg{width:17px;height:17px}',
+    '#fd-panel{right:10px;bottom:68px;width:min(272px,72vw);padding:10px 11px;border-radius:13px}',
+    '#fd-panel h2{font-size:13px}#fd-panel .fd-sub{font-size:10px;margin-top:2px}',
+    '.fd-orb{width:34px;height:34px;margin:6px auto 4px}.fd-orb svg{width:19px;height:19px}',
+    '#fd-status{font-size:12px}#fd-history{max-height:64px;overflow-y:auto;margin:6px 0 2px}',
+    '.fd-turn{font-size:11px;padding:5px 8px}.fd-turn b{font-size:9px}',
+    '#fd-caption{font-size:11px;min-height:0;margin:4px 0 7px;line-height:1.4}',
+    '.fd-row button{padding:8px 6px;font-size:12px}#fd-close{width:26px;height:26px;font-size:13px}',
+    '.fd-disclaimer{font-size:9.5px;line-height:1.35;margin:7px 0 0}}',
     '@media (prefers-reduced-motion:reduce){#fd-fab,#fd-panel,.fd-row button{animation:none;transition:none}}'
   ].join('');
 
@@ -127,12 +127,11 @@
       '<p id="fd-status">Siap ngobrol</p>' +
       '<div id="fd-history" aria-live="polite" aria-label="Riwayat percakapan"></div>' +
       '<p id="fd-caption"></p>' +
-      '<div class="fd-row"><button id="fd-cut" type="button" disabled>Potong</button>' +
+      '<div class="fd-row"><button id="fd-retry" type="button" hidden>Coba lagi</button>' +
+      '<button id="fd-cut" type="button" disabled>Potong</button>' +
       '<button id="fd-end" type="button">Akhiri sesi</button></div>' +
-      '<p class="fd-disclaimer">Suara sintetik anonim, bukan orang asli. Suara versi web ini ' +
-      'dari browser; suara lokal NeuGI belum terpasang di sini. Percakapan demo dapat dicatat ' +
-      'untuk perbaikan layanan. Jangan sebut data pribadi atau sensitif. Sesi berakhir otomatis ' +
-      'bila 40 detik tidak ada suara.</p>';
+      '<p class="fd-disclaimer">Suara sintetik anonim, bukan orang asli, ' +
+      'suara lokal NeuGI belum terpasang di web ini. Percakapan demo dapat dicatat. Jangan sebut data pribadi. Idle 40 detik sesi berakhir.</p>';
 
     document.body.appendChild(fab);
     document.body.appendChild(panel);
@@ -142,6 +141,7 @@
     var hist = panel.querySelector('#fd-history');
     var cutBtn = panel.querySelector('#fd-cut');
     var endBtn = panel.querySelector('#fd-end');
+    var retryBtn = panel.querySelector('#fd-retry');
     var fabLabel = fab.querySelector('span');
 
     var S = { active: false, session: null, turns: 0, startedAt: 0,
@@ -206,7 +206,13 @@
       fab.dataset.on = '0'; fabLabel.textContent = 'Ngobrol sama NeuGI';
       panel.classList.add('open'); fab.setAttribute('aria-expanded', 'true');
       setState('berakhir', message || 'Sesi berakhir');
+      endBtn.textContent = 'Tutup';
       cap.textContent = 'Tekan tombol Ngobrol sama NeuGI untuk mulai sesi baru.';
+    }
+    function micDenied() {
+      endSession('mic-denied', 'Izin mikrofon ditolak');
+      cap.textContent = 'Ketuk ikon gembok/setelan situs di bilah alamat, izinkan Mikrofon untuk neugi.com, lalu tekan Coba lagi. Bila tidak ada pilihan, muat ulang halaman.';
+      retryBtn.hidden = false;
     }
 
     function checkLimits() {
@@ -265,7 +271,7 @@
       rec.onerror = function (e) {
         if (!S.active) return;
         if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-          endSession('mic-denied', 'Izin mikrofon ditolak, sesi berakhir');
+          micDenied();
         }
         /* no-speech/aborted: biarkan idle guard yang mematikan sesi */
       };
@@ -330,6 +336,7 @@
         cap.textContent = 'Tutup sesi di tab lain dulu, lalu tekan tombol ini lagi.';
         return;
       }
+      retryBtn.hidden = true; endBtn.textContent = 'Akhiri sesi';
       S.active = true; S.turns = 0; S.startedAt = Date.now(); touch();
       fab.dataset.on = '1'; fabLabel.textContent = 'Sesi suara aktif';
       hist.innerHTML = '';
@@ -351,12 +358,23 @@
         if (!S.active || !j) return;
         S.session = j.session; touch();
         speak(j.text || 'Halo, saya frontdesk NeuGI. Suara saya sintetik. Tanya soal riset, model, layanan, atau harga ya.', true);
-      }).catch(function () {
-        if (S.active) endSession('mic-denied', 'Izin mikrofon ditolak, sesi berakhir');
+      }).catch(function (err) {
+        if (!S.active) return;
+        if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) micDenied();
+        else if (err && err.name === 'NotFoundError') {
+          endSession('mic-missing', 'Mikrofon tidak ditemukan');
+          cap.textContent = 'Perangkat ini tidak melaporkan mikrofon. Coba perangkat atau browser lain.';
+          retryBtn.hidden = false;
+        } else {
+          endSession('mic-error', 'Mikrofon gagal dibuka');
+          cap.textContent = 'Tutup aplikasi lain yang memakai mikrofon, lalu tekan Coba lagi.';
+          retryBtn.hidden = false;
+        }
       });
     }
 
     fab.addEventListener('click', startSession);
+    retryBtn.addEventListener('click', startSession);
     cutBtn.addEventListener('click', function () {
       if (!S.active) return;
       stopSpeech(); touch(); listen(); /* barge-in: potong lalu langsung dengar */
