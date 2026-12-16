@@ -18,6 +18,8 @@
 
   var LIMITS = { idleMs: 40000, sessionMs: 180000, maxTurns: 12 };
   var ORCH_WS = 'wss://agent.neugi.com/ws';
+  var ORCH_HTTP = 'https://agent.neugi.com';
+  var WS_MAX_ATTEMPTS = 2; /* sebelum greeting: 2x WS lalu fallback HTTPS, tidak loop */
 
   /* ---- logika murni, dites di Node ---- */
   function shouldExpireIdle(lastActivity, now, idleMs) {
@@ -100,7 +102,24 @@
     }
     return out;
   }
-  var pure = { LIMITS: LIMITS, ORCH_WS: ORCH_WS, detectLang: detectLang,
+  /* WAV PCM16 16k mono untuk fallback HTTPS /voice */
+  function pcm16ToWav(chunks) {
+    var total = 0, i;
+    for (i = 0; i < chunks.length; i++) total += chunks[i].length;
+    var buf = new ArrayBuffer(44 + total * 2), v = new DataView(buf);
+    function str(off, t) { for (var k = 0; k < t.length; k++) v.setUint8(off + k, t.charCodeAt(k)); }
+    str(0, 'RIFF'); v.setUint32(4, 36 + total * 2, true); str(8, 'WAVEfmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 16000, true); v.setUint32(28, 32000, true);
+    v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data');
+    v.setUint32(40, total * 2, true);
+    var off = 44;
+    for (i = 0; i < chunks.length; i++)
+      for (var j = 0; j < chunks[i].length; j++) { v.setInt16(off, chunks[i][j], true); off += 2; }
+    return buf;
+  }
+  var pure = { LIMITS: LIMITS, ORCH_WS: ORCH_WS, ORCH_HTTP: ORCH_HTTP,
+               WS_MAX_ATTEMPTS: WS_MAX_ATTEMPTS, pcm16ToWav: pcm16ToWav, detectLang: detectLang,
                shouldExpireIdle: shouldExpireIdle, sessionCapReached: sessionCapReached,
                createIdleGuard: createIdleGuard, detectInterest: detectInterest,
                redactClient: redactClient, frameRms: frameRms,
@@ -263,7 +282,8 @@
               leadStage: null, ending: false, userTurnEl: null,
               barge: createBargeIn({}), sendBuf: [], playSource: null,
               blockedItem: null, playStartedAt: 0, lastFrameAt: 0, greetingDone: false,
-              greetTimer: 0, preroll: [] };
+              greetTimer: 0, preroll: [], wsAttempts: 0, httpMode: false,
+              httpBusy: false, uttBuf: [], uttSpeechMs: 0, uttSilenceMs: 0 };
 
     function addTurn(who, text) {
       var d = document.createElement('div');
@@ -432,6 +452,7 @@
         S.ws = null; S.wsReady = false;
       }
       S.session = null; S.thinking = false; S.leadStage = null; S.ending = false; S.greeted = false;
+      S.httpMode = false; S.httpBusy = false; S.uttBuf = []; S.uttSpeechMs = 0; S.uttSilenceMs = 0;
       fab.dataset.on = '0'; fabLabel.textContent = 'Talk With Agent';
       panel.classList.add('open'); fab.setAttribute('aria-expanded', 'true');
       setState('berakhir', message || T().ended);
@@ -504,8 +525,9 @@
             try { S.ws.send(b); } catch (err) {} });
           S.preroll = [];
         }
-        if (!S.ws || !S.wsReady) return;
         var pcm = downsampleToPcm16(samples, S.audioCtx.sampleRate);
+        if (S.httpMode) { feedHttpUtterance(pcm, rms, durMs); return; }
+        if (!S.ws || !S.wsReady) return;
         if (S.speaking || S.playing) {
           /* jangan kirim PCM saat agent bicara: server mendengar gema
              sapaan sendiri dan memicu giliran hantu. Simpan preroll saja. */
@@ -535,35 +557,135 @@
       S.sendBuf = [];
     }
 
-    /* ---- WebSocket orkestrasi Predator ---- */
+    /* ---- WebSocket orkestrasi Predator + fallback HTTPS ----
+       Turn 19: Brave bisa memblokir WS (Shields) walau izin mic/autoplay
+       hijau dan server sehat. Dulu wsRetries di-reset tiap socket terbuka,
+       jadi greeting yang tidak datang = loop Menyambung tanpa akhir.
+       Sekarang percobaan dibatasi WS_MAX_ATTEMPTS sebelum greeting, status
+       menampilkan percobaan, lalu fallback HTTPS /start + /voice yang
+       tetap mekanisme real server Predator (ASR/TTS server, bukan browser).
+       Gagal total = sesi berakhir jelas + tombol Coba lagi, tidak stuck. */
+    function connectingLabel() {
+      var n = Math.min(S.wsAttempts + 1, WS_MAX_ATTEMPTS);
+      return T().connecting + ' (' + n + '/' + WS_MAX_ATTEMPTS + ')';
+    }
+    function fetchTimeout(url, opts, ms) {
+      if (typeof AbortController === 'undefined') return fetch(url, opts);
+      var ctl = new AbortController();
+      opts = opts || {}; opts.signal = ctl.signal;
+      var t = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, ms || 6000);
+      return fetch(url, opts).then(function (r) { clearTimeout(t); return r; },
+        function (e) { clearTimeout(t); throw e; });
+    }
+    function httpFallback() {
+      if (!S.active || S.greeted) return;
+      setState('pikir', LANG === 'en' ? 'Switching to HTTPS voice mode' : 'Beralih ke mode suara HTTPS');
+      cap.textContent = LANG === 'en'
+        ? 'The streaming connection was blocked by the browser. Using HTTPS mode instead.'
+        : 'Koneksi streaming terhalang browser. Memakai mode HTTPS sebagai gantinya.';
+      fetchTimeout(ORCH_HTTP + '/start', { method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ lang: LANG, visitor: visitorId() }) }, 6000)
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) {
+        if (!S.active) return;
+        S.httpMode = true; S.session = j.session; S.greeted = true; S.wsRetries = 0;
+        if (j.lang && j.lang !== LANG) { LANG = j.lang; applyLang(); }
+        touch();
+        enqueueAudio(j.audio_mp3_b64, j.text, true);
+      })
+      .catch(function () {
+        if (!S.active) return;
+        playFallbackAudio();
+        endSession('orch-unreachable', LANG === 'en' ? 'Voice orchestration unreachable' : 'Orkestrasi suara tidak terjangkau');
+        cap.textContent = LANG === 'en'
+          ? 'Connection blocked. If you use Brave, lower Shields for neugi.com, then press Try again.'
+          : 'Koneksi terhalang. Bila memakai Brave, turunkan Shields untuk neugi.com, lalu tekan Coba lagi.';
+        retryBtn.hidden = false; cutBtn.hidden = true;
+      });
+    }
+    function feedHttpUtterance(pcm, rms, durMs) {
+      if (!S.greetingDone || S.speaking || S.playing || S.httpBusy || S.thinking) {
+        S.uttBuf = []; S.uttSpeechMs = 0; S.uttSilenceMs = 0; return;
+      }
+      if (rms > 0.012) {
+        S.uttBuf.push(pcm); S.uttSpeechMs += durMs; S.uttSilenceMs = 0; touch();
+        if (!S.uttBuf.length || S.uttSpeechMs > 20000) sendHttpUtterance();
+      } else if (S.uttSpeechMs >= 300) {
+        S.uttBuf.push(pcm); S.uttSilenceMs += durMs;
+        if (S.uttSilenceMs >= 700) sendHttpUtterance();
+      }
+    }
+    function sendHttpUtterance() {
+      var chunks = S.uttBuf;
+      S.uttBuf = []; S.uttSpeechMs = 0; S.uttSilenceMs = 0;
+      if (!chunks.length || !S.active) return;
+      S.httpBusy = true; S.thinking = true;
+      setState('pikir', T().thinking);
+      fetchTimeout(ORCH_HTTP + '/voice', { method: 'POST',
+        headers: { 'content-type': 'audio/wav', 'x-session': S.session || '' },
+        body: pcm16ToWav(chunks) }, 30000)
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) {
+        S.httpBusy = false; S.thinking = false;
+        if (!S.active) return;
+        touch();
+        if (j.heard) { S.turns++; addTurn(T().you, redactClient(j.heard, LANG, true)); }
+        if (j.lang && j.lang !== LANG) { LANG = j.lang; applyLang(); }
+        S.leadStage = (j.lead && j.lead.stage) ? j.lead.stage : null;
+        if (j.audio_mp3_b64) enqueueAudio(j.audio_mp3_b64, j.text);
+        else if (j.text) cap.textContent = j.text;
+        if (j.done) { S.ending = true; endAfterSpeech('server-done'); }
+        else if (!S.speaking && !S.queue.length) { setState('dengar', T().listening); cap.textContent = T().ask; }
+      })
+      .catch(function () {
+        S.httpBusy = false; S.thinking = false;
+        if (!S.active) return;
+        cap.textContent = T().conn;
+        setState('dengar', T().listening);
+      });
+    }
     function connectWs() {
-      setState('pikir', T().connecting);
+      if (!S.active || S.httpMode) return;
+      setState('pikir', connectingLabel());
       var ws;
       try { ws = new WebSocket(ORCH_WS); }
       catch (e) { wsFailed(); return; }
       ws.binaryType = 'arraybuffer';
       S.ws = ws;
-      var opened = false;
-      var openTimer = setTimeout(function () { if (!opened) { try { ws.close(); } catch (e) {} } }, 6000);
+      var opened = false, failed = false;
+      var failOnce = function () {
+        if (failed) return; failed = true;
+        clearTimeout(openTimer); clearTimeout(S.greetTimer);
+        try { ws.close(); } catch (e) {}
+        if (S.ws === ws) S.wsReady = false;
+        if (S.active) wsFailed();
+      };
+      /* timeout buka 2,5 dtk: onclose tidak selalu menembak di Brave/Shields,
+         failOnce memaksa maju ke retry/fallback, tidak stuck Menyambung */
+      var openTimer = setTimeout(function () { if (!opened) failOnce(); }, 2500);
       ws.onopen = function () {
-        opened = true; clearTimeout(openTimer);
-        S.wsReady = true; S.wsRetries = 0; touch();
+        if (S.ws !== ws) return;
+        opened = true; clearTimeout(openTimer); touch();
+        /* wsRetries TIDAK di-reset di sini, hanya sesudah greeting diterima */
         ws.send(JSON.stringify({ type: 'start', lang: LANG, visitor: visitorId() }));
         clearTimeout(S.greetTimer);
         S.greetTimer = setTimeout(function () {
-          /* greeting tidak datang 5 dtk: jangan membisu, sambung ulang */
-          if (S.active && !S.greeted) { try { ws.close(); } catch (e) {} }
-        }, 5000);
+          if (S.active && !S.greeted) failOnce();
+        }, 3000);
       };
       ws.onmessage = function (ev) {
-        if (!S.active) return;
+        if (!S.active || S.ws !== ws) return;
         var j; try { j = JSON.parse(ev.data); } catch (e) { return; }
         touch();
         if (j.type === 'greeting') {
-          S.session = j.session; S.greeted = true;
+          var firstGreeting = !S.greeted;
+          S.session = j.session; S.greeted = true; S.wsReady = true;
+          S.wsRetries = 0; S.wsAttempts = 0;
           if (j.lang && j.lang !== LANG) { LANG = j.lang; applyLang(); }
           clearTimeout(S.greetTimer);
-          enqueueAudio(j.audio_mp3_b64, j.text, true);
+          if (firstGreeting) enqueueAudio(j.audio_mp3_b64, j.text, true);
+          else if (!S.speaking && S.greetingDone) { setState('dengar', T().listening); cap.textContent = T().ask; }
         } else if (j.type === 'speech_start') {
           if (!S.speaking && S.greetingDone) { setState('dengar', T().listening); }
         } else if (j.type === 'partial') {
@@ -587,15 +709,27 @@
           cap.textContent = T().conn;
         }
       };
-      ws.onerror = function () { /* onclose yang menangani */ };
+      ws.onerror = function () { /* onclose/timeout yang menangani */ };
       ws.onclose = function () {
-        clearTimeout(openTimer);
+        if (S.ws !== ws) return;
         S.wsReady = false;
-        if (S.active) wsFailed();
+        if (S.active) failOnce();
       };
     }
     function wsFailed() {
-      if (!S.active) return;
+      if (!S.active || S.httpMode) return;
+      if (!S.greeted) {
+        S.wsAttempts++;
+        if (S.wsAttempts < WS_MAX_ATTEMPTS) {
+          cap.textContent = T().conn;
+          setState('pikir', connectingLabel());
+          setTimeout(function () { if (S.active && !S.greeted) connectWs(); }, 800);
+        } else {
+          httpFallback();
+        }
+        return;
+      }
+      /* putus tengah sesi: retry terbatas, greeting tidak diulang */
       S.wsRetries++;
       cap.textContent = T().conn;
       setState('pikir', T().connecting);
@@ -604,7 +738,7 @@
         setTimeout(function () { if (S.active) connectWs(); }, 1500 * S.wsRetries);
       } else {
         endSession('orch-unreachable', LANG === 'en' ? 'Voice orchestration unreachable' : 'Orkestrasi suara tidak terjangkau');
-        retryBtn.hidden = false;
+        retryBtn.hidden = false; cutBtn.hidden = true;
       }
     }
 
@@ -618,7 +752,8 @@
       }
       retryBtn.hidden = true; cutBtn.hidden = false; endBtn.textContent = T().end;
       S.active = true; S.turns = 0; S.startedAt = Date.now();
-      S.leadStage = null; S.ending = false; S.greeted = false; S.greetingDone = false; S.wsRetries = 0; touch();
+      S.leadStage = null; S.ending = false; S.greeted = false; S.greetingDone = false; S.wsRetries = 0;
+      S.wsAttempts = 0; S.httpMode = false; S.httpBusy = false; S.uttBuf = []; S.uttSpeechMs = 0; S.uttSilenceMs = 0; touch();
       fab.dataset.on = '1'; fabLabel.textContent = LANG === 'en' ? 'Voice session active' : 'Sesi suara aktif';
       hist.innerHTML = '';
       unlockAudio(); /* SINKRON dalam gestur klik, sebelum izin mic/WS */
@@ -639,7 +774,7 @@
         if (S.blockedItem) replayBlocked();
         if (!S.greetingDone) {
           /* greeting belum diputar: JANGAN status mendengarkan */
-          if (!S.blockedItem) setState('pikir', T().connecting);
+          if (!S.blockedItem && !S.httpMode) setState('pikir', connectingLabel());
         } else if (!S.speaking) { setState('dengar', T().listening); cap.textContent = T().ask; }
       }).catch(function (err) {
         if (!S.active) return;
