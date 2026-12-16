@@ -324,6 +324,24 @@ html{zoom:.8}
 .office-telemetry-bottom{top:auto;bottom:10px;left:auto;right:12px;color:#c8d2c2;border-color:rgba(141,245,4,.3)}
 .viewer,#office-viewer{box-shadow:0 0 0 1px rgba(141,245,4,.25),0 30px 70px -38px rgba(141,245,4,.35)}
 
+
+/* programs and memberships */
+.programs{margin-top:40px;max-width:980px}
+.programs h3{font-family:var(--display);text-transform:uppercase;font-size:clamp(20px,3vw,27px);line-height:1.3;margin:0;overflow-wrap:break-word}
+.programs .prog-sub{color:var(--muted);margin:10px 0 22px;max-width:42em}
+.prog-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.prog{border:1px solid var(--soft);background:var(--hull);padding:20px;min-width:0;
+ clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
+.prog:hover{border-color:var(--accent)}
+.prog .plate{display:flex;align-items:center;gap:12px;border:1px solid var(--soft);background:var(--hull2);padding:12px 14px;margin-bottom:14px;min-height:52px}
+.prog .plate .ic{color:var(--accent-ink);width:24px;height:24px;flex:none}
+.prog .wordmark{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.06em;text-transform:uppercase;overflow-wrap:break-word}
+.prog .wordmark small{display:block;font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.14em;color:var(--muted);margin-top:3px}
+.prog p{margin:0;color:var(--muted);font-size:15px}
+.prog .proof{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);margin-top:12px}
+.prog a{color:var(--ink);font-weight:700}
+@media(max-width:640px){.prog-grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.prog{transition:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet"></head>
 <body>
@@ -453,6 +471,33 @@ html{zoom:.8}
      <h3>Rangga Prayoga Hermawan</h3>
      <p class="role">Founder · NEUGI</p>
      <p><span data-i18n="founder_p"></span> <a href="/tentang"><span data-i18n="nav_tentang"></span> →</a></p>
+    </div>
+   </div>
+
+   <div class="programs" id="programs">
+    <h3 data-i18n="prog_h"></h3>
+    <p class="prog-sub" data-i18n="prog_sub"></p>
+    <div class="prog-grid">
+     <article class="prog">
+      <div class="plate"><svg class="ic"><use href="#i-chip"/></svg><span class="wordmark">AWS Activate<small>Founders</small></span></div>
+      <p data-i18n="prog_aws"></p>
+      <p class="proof" data-i18n="prog_aws_proof"></p>
+     </article>
+     <article class="prog">
+      <div class="plate"><svg class="ic"><use href="#i-shield"/></svg><span class="wordmark">Sparcle<small>Hall of Fame</small></span></div>
+      <p data-i18n="prog_sparcle"></p>
+      <p class="proof"><a href="https://sparcle.app/trust/vulnerability-disclosure/"><span data-i18n="prog_sparcle_proof"></span></a></p>
+     </article>
+     <article class="prog">
+      <div class="plate"><svg class="ic"><use href="#i-cube"/></svg><span class="wordmark">Hugging Face<small>neugi-com</small></span></div>
+      <p data-i18n="prog_hf"></p>
+      <p class="proof"><a href="https://huggingface.co/neugi-com"><span data-i18n="prog_hf_proof"></span></a></p>
+     </article>
+     <article class="prog">
+      <div class="plate"><svg class="ic"><use href="#i-orbit"/></svg><span class="wordmark">Amplitude<small>Startup Plan</small></span></div>
+      <p data-i18n="prog_amp"></p>
+      <p class="proof" data-i18n="prog_amp_proof"></p>
+     </article>
     </div>
    </div>
   </div>
