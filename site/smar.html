@@ -1,103 +1,12 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SMAR · NEUGI</title>
-<meta name="description" content="SMAR adalah LLM tiga bahasa (Indonesia, Inggris, Arab) yang sedang kami bangun di bawah NeuGI. Status: dalam pengembangan. SMAR Zero 3,46 GB sudah bisa diunduh.">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Chakra+Petch:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css">
+<title>Models · NEUGI</title>
+<link rel="canonical" href="https://www.neugi.com/models">
+<meta http-equiv="refresh" content="0; url=/models">
 </head>
 <body>
-<header class="masthead">
-  <div class="wrap-wide masthead-in">
-    <a class="logo-link" href="/"><img class="logo-img" src="assets/neugi-logo.jpg" alt="NEUGI" width="132" height="62"></a>
-    <span class="tagline">Laboratorium Riset AI</span>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Buka menu"><span></span><span></span><span></span></button>
-    <nav class="nav" id="main-nav" aria-label="Navigasi utama">
-      <a href="/kantor">Kantor 3D</a>
-      <a href="/riset">Riset</a>
-      <a href="/smar" aria-current="page">SMAR</a>
-      <a href="/proyek">Proyek</a>
-      <a href="/tentang">Tentang</a>
-      <a href="/arsip">Arsip</a>
-      <a href="guestbook/">Buku Tamu</a>
-    </nav>
-  </div>
-</header>
-
-<main>
-  <section class="section">
-    <div class="wrap">
-      <span class="kicker">Proyek utama · NeuGI</span>
-      <h1 class="display" style="font-size:clamp(32px, 6vw, 40px); text-transform:uppercase; margin:14px 0 12px;">SMAR.<br>LLM tiga bahasa.</h1>
-      <p class="lede">SMAR adalah LLM tiga bahasa yang sedang kami bangun: Indonesia sebagai bahasa utama, Inggris untuk jangkauan global, Arab untuk presisi Islam. Satu model, tiga bahasa.</p>
-      <p><span class="badge volt">Status: dalam pengembangan</span> &nbsp; <span class="badge">Zero bisa diunduh</span></p>
-      <p style="margin-top:16px;">Model utama masih dalam pengembangan. Salinan latihan mentah ada di Hugging Face, tapi itu bukan model rilis dan belum dites. Yang sudah bisa dipakai adalah SMAR Zero. Situs utama proyek ini ada di <a href="https://smar.neugi.com">smar.neugi.com</a>.</p>
-      <p><a href="https://smar.neugi.com">SMAR Zero</a>, varian ringannya sebesar 3,46 GB, sudah bisa diunduh dan dijalankan di perangkat Anda.</p>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>Spesifikasi, menurut situs proyek</h2>
-        <span class="num">Sumber: smar.neugi.com</span>
-      </div>
-      <div class="table-scroll">
-      <table class="spec-table" style="margin-top:16px;">
-        <tr><th>Total parameter</th><td>8B</td></tr>
-        <tr><th>Parameter aktif per satuan teks</th><td>498M</td></tr>
-        <tr><th>Pakar</th><td>48 (4 aktif + 2 bersama)</td></tr>
-        <tr><th>Kedalaman berulang</th><td>Maksimal 16 putaran</td></tr>
-        <tr><th>Bahasa</th><td>Indonesia (utama), Inggris, Arab</td></tr>
-        <tr><th>Lisensi</th><td>Apache 2.0</td></tr>
-        <tr><th>Status</th><td>Pengembangan</td></tr>
-      </table>
-      </div>
-      <p class="small" style="margin-top:12px;">Dua angka di situs proyek tidak konsisten satu sama lain: total baris diklaim 370K sementara jumlah kategori 365K, dan nilai uji simpanan diklaim 1.555 sementara komponennya 1.566. Dicatat di sini apa adanya, sampai situs proyek memperbaikinya.</p>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <span class="kicker">Varian baru</span>
-      <h2 class="display" style="font-size: 24px; text-transform:uppercase; margin:14px 0;">SMAR Atom</h2>
-      <p>SMAR Atom adalah otak orchestrator di dalam framework agentic edge, dengan translator dua arah Indonesia-Inggris yang terintegrasi. Modelnya bisa diganti; base saat ini Qwen3.5-0.8B. Kandidat v1 (Q5_K_M, 580,8 MB) lolos gate 3 Desember 2026; rilis menunggu keputusan.</p>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <div>
-        <span class="kicker">Prinsip</span>
-        <h2 class="display" style="font-size: 24px; text-transform:uppercase; margin:14px 0;">Mizan. Cite or stay silent.</h2>
-        <p>SMAR berdiri di atas dua prinsip. <strong>Mizan</strong>, keseimbangan, dan <strong>"Cite or stay silent"</strong>: klaim yang tidak bisa dikutip sumbernya lebih baik tidak diucapkan.</p>
-        <p>Pelatihan model lanjutan masih berjalan. Yang sudah bisa dipakai hari ini adalah SMAR Zero (3,46 GB, bisa diunduh), dan SMAR Atom sedang dalam proses.</p>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer class="footer">
-  <div class="wrap-wide footer-in">
-    <p class="footer-logos">
-      <a href="https://webiz.id"><img class="logo-webiz" src="assets/webiz-logo.webp" alt="webiz.id" width="166" height="44"></a>
-      <a href="https://neugi.com"><img class="logo-neugi" src="assets/neugi-logo.jpg" alt="NEUGI" width="90" height="60"></a>
-    </p>
-    <div class="footer-grid">
-      <span>NEUGI · Laboratorium Riset AI · Rangga Prayoga Hermawan</span>
-      <span><a href="/kantor">Kantor 3D</a> · <a href="/riset">Riset</a> · <a href="/smar">SMAR</a> · <a href="/proyek">Proyek</a> · <a href="/tentang">Tentang</a> · <a href="/arsip">Arsip</a></span>
-      <span>Instagram <a href="https://www.instagram.com/rangga.p.h">@rangga.p.h</a> · GitHub <a href="https://github.com/neugi-lab">neugi-lab</a> · <a href="https://github.com/atharia-agi">atharia-agi</a></span>
-    </div>
-  </div>
-</footer>
-<script src="assets/neugi-lang.js"></script>
-<script src="assets/nav.js"></script>
+<p>This page moved to <a href="/models">Models</a>.</p>
 </body>
 </html>

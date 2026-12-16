@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Models · NEUGI</title>
+<meta name="description" content="NeuGI models: SMAR Zero, SWARAI, and SWARAI ASR live on Hugging Face. SMAR Atom and SWARAI Nano are candidates, not releases yet.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Chakra+Petch:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap-wide masthead-in">
+    <a class="logo-link" href="/"><img class="logo-img" src="assets/neugi-logo.jpg" alt="NEUGI" width="132" height="62"></a>
+    <span class="tagline">Laboratorium Riset AI</span>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Buka menu"><span></span><span></span><span></span></button>
+    <nav class="nav" id="main-nav" aria-label="Navigasi utama">
+      <a href="/kantor">Kantor 3D</a>
+      <a href="/riset">Riset</a>
+      <a href="/models" aria-current="page">Models</a>
+      <a href="/proyek">Proyek</a>
+      <a href="/tentang">Tentang</a>
+      <a href="/arsip">Arsip</a>
+      <a href="guestbook/">Buku Tamu</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="section">
+    <div class="wrap">
+      <span class="kicker">Models · NeuGI</span>
+      <h1 class="display" style="font-size:clamp(32px, 6vw, 40px); text-transform:uppercase; margin:14px 0 12px;">Model yang sudah jadi</h1>
+      <p class="lede">Live, kandidat, dan yang masih di gerbang akhir. Statusnya ditulis apa adanya.</p>
+      <p><span class="badge volt">Live di Hugging Face</span> &nbsp; <span class="badge">Kandidat, belum rilis</span></p>
+    </div>
+  </section>
+  <section class="section"><div class="wrap">
+    <div class="section-head"><h2>SMAR Zero</h2><span class="num">Live di Hugging Face</span></div>
+    <p>LLM 8B berbahasa Indonesia, Inggris, dan Arab. Bobot terbuka Apache 2.0, bisa diunduh dan dijalankan di perangkat sendiri.</p>
+    <p><a href="https://huggingface.co/neugi-com/smar-zero">Buka di Hugging Face</a></p>
+  </div></section>
+  <section class="section"><div class="wrap">
+    <div class="section-head"><h2>SWARAI</h2><span class="num">Live di Hugging Face</span></div>
+    <p>Model suara Bahasa Indonesia dan Inggris, termasuk code-switching. Suara utama t030, base Qwen3-TTS Apache 2.0.</p>
+    <p><a href="https://huggingface.co/neugi-com/swarai">Buka di Hugging Face</a></p>
+  </div></section>
+  <section class="section"><div class="wrap">
+    <div class="section-head"><h2>SWARAI ASR</h2><span class="num">Live di Hugging Face</span></div>
+    <p>Model pengenalan suara Bahasa Indonesia. Live di Hugging Face untuk transkripsi dan riset ASR lokal.</p>
+    <p><a href="https://huggingface.co/neugi-com/swarai-asr">Buka di Hugging Face</a></p>
+  </div></section>
+  <section class="section"><div class="wrap">
+    <div class="section-head"><h2>SMAR Atom</h2><span class="num">Kandidat, belum rilis</span></div>
+    <p>Otak orchestrator agentic edge satu file GGUF. Kandidat v1 Q5_K_M 580,8 MB lolos gate 3 Desember 2026. Belum dipublish, rilis menunggu keputusan.</p>
+  </div></section>
+  <section class="section"><div class="wrap">
+    <div class="section-head"><h2>SWARAI Nano</h2><span class="num">Kandidat, gerbang telinga</span></div>
+    <p>Suara edge di bawah 100 MB, enam suara. Kandidat fp16 ONNX 32,8 MB, WER total 9,69 persen. Belum rilis, menunggu gerbang telinga.</p>
+    <p class="small">Yang live bisa diunduh hari ini. Yang kandidat belum kami klaim rilis.</p>
+  </div></section>
+</main>
+
+<footer class="footer">
+  <div class="wrap-wide footer-in">
+    <p class="footer-logos">
+      <a href="https://webiz.id"><img class="logo-webiz" src="assets/webiz-logo.webp" alt="webiz.id" width="166" height="44"></a>
+      <a href="https://neugi.com"><img class="logo-neugi" src="assets/neugi-logo.jpg" alt="NEUGI" width="90" height="60"></a>
+    </p>
+    <div class="footer-grid">
+      <span>NEUGI · Laboratorium Riset AI · Rangga Prayoga Hermawan</span>
+      <span><a href="/kantor">Kantor 3D</a> · <a href="/riset">Riset</a> · <a href="/models">Models</a> · <a href="/proyek">Proyek</a> · <a href="/tentang">Tentang</a> · <a href="/arsip">Arsip</a></span>
+      <span>Instagram <a href="https://www.instagram.com/rangga.p.h">@rangga.p.h</a> · GitHub <a href="https://github.com/neugi-lab">neugi-lab</a> · <a href="https://github.com/atharia-agi">atharia-agi</a></span>
+    </div>
+  </div>
+</footer>
+<script src="assets/neugi-lang.js"></script>
+<script src="assets/nav.js"></script>
+</body>
+</html>
