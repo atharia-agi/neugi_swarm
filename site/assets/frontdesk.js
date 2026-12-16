@@ -146,7 +146,8 @@
 
     var S = { active: false, session: null, turns: 0, startedAt: 0,
               stream: null, rec: null, audioCtx: null, raf: 0,
-              guard: createIdleGuard({}), timer: 0, speaking: false, thinking: false };
+              guard: createIdleGuard({}), timer: 0, speaking: false, thinking: false,
+              recFails: 0, speakToken: 0 };
 
     function addTurn(who, text) {
       var d = document.createElement('div');
@@ -185,7 +186,7 @@
       if (S.audioCtx) { S.audioCtx.close().catch(function () {}); S.audioCtx = null; }
     }
     function stopSpeech() {
-      S.speaking = false;
+      S.speaking = false; S.speakToken++;
       if (global.speechSynthesis) speechSynthesis.cancel();
     }
     function notifyEnd(reason) {
@@ -230,24 +231,79 @@
       }
     }
 
+    /* Chrome Android: speechSynthesis yang dipanggil sesudah async
+       (izin mic + fetch) tanpa unlock di gesture klik sering diam
+       total tanpa error. Unlock sinkron di dalam handler klik. */
+    function unlockSpeech() {
+      if (!global.speechSynthesis) return;
+      try {
+        speechSynthesis.getVoices();
+        if (speechSynthesis.onvoiceschanged !== undefined && !unlockSpeech._hooked) {
+          unlockSpeech._hooked = true;
+          speechSynthesis.addEventListener('voiceschanged', function () { speechSynthesis.getVoices(); });
+        }
+        speechSynthesis.resume();
+        var u = new SpeechSynthesisUtterance(' ');
+        u.volume = 0; u.lang = 'id-ID';
+        speechSynthesis.speak(u);
+      } catch (e) { /* TTS tidak tersedia: caption tetap tampil */ }
+    }
+
+    /* Chrome Android: stream getUserMedia yang masih dipegang bisa
+       membuat webkitSpeechRecognition gagal audio-capture diam-diam.
+       Izin sudah didapat, lepas stream sebelum recognition jalan.
+       Idle guard sesudah ini disegarkan event recognition. */
+    function releaseMicStream() {
+      if (S.stream) { S.stream.getTracks().forEach(function (t) { t.stop(); }); S.stream = null; }
+      if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0;
+      if (S.audioCtx) { S.audioCtx.close().catch(function () {}); S.audioCtx = null; }
+    }
+
     function speak(text, thenListen) {
       addTurn('NeuGI', text);
       cap.textContent = text;
       if (!global.speechSynthesis) { touch(); if (thenListen) listen(); return; }
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'id-ID'; u.rate = 1.0;
-      var voices = speechSynthesis.getVoices() || [];
-      for (var i = 0; i < voices.length; i++) {
-        if (/^id/i.test(voices[i].lang)) { u.voice = voices[i]; break; }
-      }
+      /* pecah per kalimat: utterance panjang di Chrome bisa pause diam */
+      var chunks = String(text).match(/[^.!?]+[.!?]?\s*/g) || [text];
+      chunks = chunks.map(function (c) { return c.trim(); }).filter(Boolean);
+      if (!chunks.length) chunks = [text];
+      var token = ++S.speakToken;
       S.speaking = true; touch();
       setState('bicara', 'NeuGI bicara');
-      u.onend = u.onerror = function () {
+      var idx = 0;
+      var finish = function () {
+        if (token !== S.speakToken) return;
         S.speaking = false; touch();
-        if (!S.active) return;
-        if (thenListen) listen();
+        if (S.active && thenListen) listen();
       };
-      speechSynthesis.speak(u);
+      var next = function () {
+        if (token !== S.speakToken || !S.active) return;
+        if (idx >= chunks.length) { finish(); return; }
+        var chunk = chunks[idx++];
+        var u = new SpeechSynthesisUtterance(chunk);
+        u.lang = 'id-ID'; u.rate = 1.0; u.volume = 1;
+        var voices = speechSynthesis.getVoices() || [];
+        for (var i = 0; i < voices.length; i++) {
+          if (/^id/i.test(voices[i].lang)) { u.voice = voices[i]; break; }
+        }
+        var done = false;
+        var advance = function () { if (!done) { done = true; clearInterval(resumer); clearTimeout(watchdog); touch(); next(); } };
+        /* Chrome kadang tidak pernah menembak onend/onerror dan
+           utterance macet paused: resume berkala + watchdog lanjut
+           dengar, jangan membisu menggantung. */
+        var resumer = setInterval(function () {
+          try { if (speechSynthesis.paused) speechSynthesis.resume(); } catch (e) {}
+        }, 250);
+        var watchdog = setTimeout(advance, Math.min(20000, 3000 + chunk.length * 110));
+        u.onend = advance;
+        u.onerror = function (e) {
+          if (e && (e.error === 'interrupted' || e.error === 'canceled')) { clearInterval(resumer); clearTimeout(watchdog); return; }
+          advance();
+        };
+        try { speechSynthesis.resume(); speechSynthesis.speak(u); }
+        catch (e) { advance(); }
+      };
+      next();
     }
 
     function listen() {
@@ -258,22 +314,36 @@
         cap.textContent = 'Coba Chrome terbaru untuk ngobrol suara. Riwayat tetap terlihat di atas.';
         return;
       }
+      releaseMicStream();
       setState('dengar', 'Mendengarkan, silakan bicara');
       cap.textContent = 'Tanya soal riset, model, layanan, atau harga.';
       var rec = new SR();
       rec.lang = 'id-ID'; rec.interimResults = true; rec.continuous = false;
       S.rec = rec;
+      rec.onaudiostart = rec.onspeechstart = function () { touch(); };
       rec.onresult = function (e) {
-        touch();
+        touch(); S.recFails = 0;
         var last = e.results[e.results.length - 1];
-        if (last.isFinal) { var q = last[0].transcript.trim(); if (q) ask(q); }
+        var heard = last[0].transcript.trim();
+        if (heard) cap.textContent = heard;
+        if (last.isFinal && heard) ask(heard);
       };
       rec.onerror = function (e) {
         if (!S.active) return;
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-          micDenied();
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { micDenied(); return; }
+        if (e.error === 'no-speech') {
+          cap.textContent = 'Belum kedengaran. Bicara lebih dekat ke mikrofon ya.';
+          return; /* onend dengar ulang, idle guard tetap berlaku */
         }
-        /* no-speech/aborted: biarkan idle guard yang mematikan sesi */
+        if (e.error === 'aborted') return;
+        /* audio-capture/network/dll di Chrome: jangan diam. Tampilkan,
+           hitung kegagalan beruntun, sesudah 3x beri jalan keluar. */
+        S.recFails++;
+        cap.textContent = 'Dengar suara terganggu (' + e.error + '). Mencoba lagi...';
+        if (S.recFails >= 3) {
+          S.recFails = 0;
+          speak('Maaf, saya belum bisa mendengar di browser ini. Coba muat ulang halaman, atau pakai browser lain ya.', true);
+        }
       };
       rec.onend = function () {
         /* dengar ulang selama sesi aktif dan tidak sedang bicara/pikir,
@@ -286,7 +356,8 @@
     }
 
     function ask(q) {
-      if (!S.active) return;
+      if (!S.active || S.thinking) return;
+      if (S.rec) { try { S.rec.onend = null; S.rec.stop(); } catch (e) {} }
       S.turns++; touch(); S.thinking = true;
       addTurn('Kamu', q);
       setState('pikir', 'NeuGI berpikir'); cap.textContent = '';
@@ -310,7 +381,7 @@
       try {
         var AC = global.AudioContext || global.webkitAudioContext;
         if (!AC) return;
-        S.audioCtx = new AC();
+        S.audioCtx = new AC(); if (S.audioCtx.resume) S.audioCtx.resume().catch(function () {});
         var src = S.audioCtx.createMediaStreamSource(stream);
         var analyser = S.audioCtx.createAnalyser(); analyser.fftSize = 512;
         src.connect(analyser);
@@ -329,6 +400,7 @@
 
     /* SATU KLIK langsung ON. Tidak ada langkah tambahan sesudah izin mic. */
     function startSession() {
+      unlockSpeech(); /* sinkron di gesture klik, syarat Chrome Android */
       panel.classList.add('open'); fab.setAttribute('aria-expanded', 'true');
       if (S.active) return; /* satu sesi aktif per pengunjung */
       if (!claimLock()) {
