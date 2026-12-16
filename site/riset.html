@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riset · NEUGI</title>
+<meta name="description" content="Catatan riset AI NeuGI: model baru, benchmark, keamanan agen, dan video generatif. Semua angka bersumber dari laporan primer, klaim vendor ditandai sebagai klaim vendor.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Chakra+Petch:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap-wide masthead-in">
+    <a class="logo-link" href="../"><img class="logo-img" src="../assets/neugi-logo.jpg" alt="NEUGI" width="132" height="62"></a>
+    <span class="tagline">Laboratorium Riset AI</span>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Buka menu"><span></span><span></span><span></span></button>
+    <nav class="nav" id="main-nav" aria-label="Navigasi utama">
+      <a href="../kantor">Kantor 3D</a>
+      <a href="/riset" aria-current="page">Riset</a>
+      <a href="../models">Models</a>
+      <a href="../proyek">Proyek</a>
+      <a href="../tentang">Tentang</a>
+      <a href="../arsip">Arsip</a>
+      <a href="../guestbook/">Buku Tamu</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="section">
+    <div class="wrap">
+      <span class="kicker">Riset tim · hasil kerja kami sendiri</span>
+      <h1 class="display" style="font-size:clamp(32px, 6vw, 40px); text-transform:uppercase; margin:14px 0 12px;">Riset tim,<br>dengan bukti.</h1>
+      <p class="lede">Setiap artikel di sini adalah hasil kerja tim NeuGI: benchmark yang kami jalankan sendiri, deep dive yang kami verifikasi ke sumber primer, dan model yang kami latih. Bukan kurasi berita. Berita AI harian kami arsipkan di <a href="../arsip">halaman Arsip</a>.</p>
+      <p class="small">Artikel adalah rumahnya: lengkap dan permanen. Yang angle-nya paling kuat kami jadikan reel, dan reel selalu mengarah kembali ke artikel lengkap di sini. Kami menggunakan Bahasa Indonesia, dengan istilah teknis dipertahankan jika terjemahannya justru membingungkan.</p>
+
+      <hr class="rule" style="margin:32px 0 8px;">
+      <ul class="post-list" data-research-list>
+        <li>
+          <span class="num">--</span>
+          <span class="date">9 Des 2026</span>
+          <div>
+            <h3><a href="copilot-fusion-routing">GitHub Copilot Fusion GA: router multi-model nomor 1 di Coding Agent Index, 67% lebih murah dari Claude Code</a></h3>
+            <p>Skor 60 di Coding Agent Index v2.1, biaya $4,13 per tugas, sekitar 67% lebih murah dari Claude Code + Opus 5.5. Polanya: model murah draft, judge menilai, eskalasi hanya bila perlu.</p>
+          </div>
+          <span class="arrow">→</span>
+        </li>
+        <li>
+          <span class="num">--</span>
+          <span class="date">9 Des 2026</span>
+          <div>
+            <h3><a href="ling-3-2-flash">Ant Ling-3.2-flash open-weight: MoE 560B dengan konteks 1 juta token di bawah lisensi MIT</a></h3>
+            <p>MoE multimodal 560B total dan 25B aktif per token, konteks 1 juta token, lisensi MIT. Bobot FP8 sekitar 575 GB, dukungan hari pertama di vLLM dan SGLang.</p>
+          </div>
+          <span class="arrow">→</span>
+        </li>
+        <li>
+          <span class="num">64</span>
+          <span class="date">4 Des 2026</span>
+          <div>
+            <h3><a href="artikel?slug=riset-64-wsm">WSM: macOS di Windows Gaya WSL, 2.089 Star dalam 2 Hari</a></h3>
+            <p>WSM membawa aplikasi macOS ke desktop Windows gaya WSL: 2.089 star dalam 2 hari, nomor 1 Windows. Tapi instalasi macet di 92 persen, tanpa lisensi open source, dan installer tidak ditandatangani.</p>
+          </div>
+          <span class="arrow">→</span>
+        </li>
+        <li>
+          <span class="num">65</span>
+          <span class="date">4 Des 2026</span>
+          <div>
+            <h3><a href="artikel?slug=riset-65-foxhound">Foxhound: Game Xbox Series Jalan di PC, 3.403 Star dalam Seminggu</a></h3>
+            <p>Foxhound menjalankan executable Xbox Series di PC Windows tanpa emulasi: 3.403 star dalam 7 hari. Tapi fitur penuh butuh title profile, dan saluran distribusinya dijeda.</p>
+          </div>
+          <span class="arrow">→</span>
+        </li>
+        <li>
+          <span class="num">66</span>
+          <span class="date">4 Des 2026</span>
+          <div>
+            <h3><a href="artikel?slug=riset-66-cli-anything">CLI-Anything: Semua Software Jadi CLI untuk Agen AI, 70.719 Star</a></h3>
+            <p>Hands-on: harness Mermaid terbukti end-to-end di LAB-VM; suite hub 164/164 lolos; angka test README ternyata undercount (2.461 klaim vs 5.704 fungsi test di disk).</p>
+          </div>
+          <span class="arrow">→</span>
+        </li>
+        <li>
+          <span class="num">67</span>
+          <span class="date">4 Des 2026</span>
+          <div>
+            <h3><a href="artikel?slug=riset-67-minimind">MiniMind: Latih LLM 64M Sendiri dari Nol dalam 2 Jam, 75.513 Star</a></h3>
+            <p>MiniMind membuka seluruh rantai pelatihan LLM kecil dari nol: pretrain, SFT, DPO, sampai Agentic RL, dengan model 64M. Benchmarknya jujur dan nyaris acak, dan justru itu nilai jualnya.</p>
+          </div>
+          <span class="arrow">→</span>
+        </li>
+        <li>
+          <span class="num">55</span>
+          <span class="date">3 Des 2026</span>
+          <div>
+            <h3><a href="artikel?slug=riset-55-deepinfer">deepseek-ai/DeepInfer: Mesin Inference Produksi DeepSeek di Balik 155 Triliun Token per Hari</a></h3>
+            <p>Framework inference produksi DeepSeek: 27.429 star dalam 6 minggu, satu cluster melayani 155 triliun token per hari (klaim vendor), dan arsitektur disaggregasi paling terbuka dari DeepSeek.</p>
+          </div>
+          <span class="arrow">→</span>
+        </li>
+        <li>
+          <span class="num">56</span>
+          <span class="date">3 Des 2026</span>
+          <div>
+            <h3><a href="artikel?slug=riset-56-openclaw">openclaw/openclaw: Agen AI Self-Hosted yang Tinggal di WhatsApp, 395 Ribu Star</a></h3>
+            <p>Agen AI self-hosted yang tinggal di WhatsApp: 395.580 star, 188 extension terverifikasi, kanal WhatsApp memakai Baileys dengan login QR, dan README sendiri yang memperingatkan risikonya.</p>
+          </div>
+          <span class="arrow">→</span>
+        </li>
+        <li>
+          <span class="num">59</span>
+          <span class="date">3 Des 2026</span>
+          <div>
+            <h3><a href="artikel?slug=riset-59-nvdriver">nvdriver: Driver Kernel Rust yang Mau Gantikan Driver NVIDIA, Terbukti di V100</a></h3>
+            <p>Driver kernel Rust open-source yang mau menggantikan driver proprietary NVIDIA: trending nomor 1, terbukti di 8x Tesla V100, tapi matriks dukungannya jujur (hanya V100 100%) dan unlock lisensinya area abu-abu.</p>
+          </div>
+          <span class="arrow">→</span>
+        </li>
+        <li>
+          <span class="num">60</span>
+          <span class="date">3 Des 2026</span>
+          <div>
+            <h3><a href="artikel?slug=riset-60-xcl">XCL: Wine buat Game Xbox Series di Windows, 9.068 Star dalam 13 Hari</a></h3>
+            <p>Lapisan kompatibilitas Xbox Series di Windows ala Wine: 9.068 star dalam 13 hari, dua game diklaim fully playable, recompiler RDNA2 yang diklaim menerjemahkan 26.698 dari 26.698 shader.</p>
+          </div>
+          <span class="arrow">→</span>
+        </li>
+        <li>
+          <span class="num">61</span>
+          <span class="date">3 Des 2026</span>
+          <div>
+            <h3><a href="artikel?slug=riset-61-forma">Forma: Blender 1,7 MB buat AI Agent, 2.787 Star dalam 1 Hari</a></h3>
+            <p>Rewrite headless Blender dalam Rust murni buat AI agent: 2.787 star dalam 1 hari, klaim 77x lebih cepat dan token 3,49x lebih hemat, MCP server 4 tools dalam 789 token.</p>
+          </div>
+          <span class="arrow">→</span>
+        </li>
+        <li>
+          <span class="num">62</span>
+          <span class="date">3 Des 2026</span>
+          <div>
+            <h3><a href="artikel?slug=riset-62-unkernel">Unkernel: Kernel Linux Asli di Browser, Boot 0,3 Detik</a></h3>
+            <p>Kernel Linux 7.3.4 sungguhan dikompilasi ke WebAssembly dengan MMU nyata: 5.982 star dalam 3 minggu, boot 0,3 detik, syscall mendekati native, biner Alpine/Debian jalan di browser.</p>
+          </div>
+          <span class="arrow">→</span>
+        </li>
+        <li>
+          <span class="num">63</span>
+          <span class="date">3 Des 2026</span>
+          <div>
+            <h3><a href="artikel?slug=riset-63-laravel-rust">Laravel Rust: Framework PHP Paling Populer Ditulis Ulang dalam Rust</a></h3>
+            <p>Laravel, framework PHP paling populer, resmi ditulis ulang dalam Rust oleh Taylor Otwell: 2.190 star dalam seminggu, klaim 18x lebih cepat, beta 1 Des 2026, sebagian besar kode ditulis AI agent.</p>
+          </div>
+          <span class="arrow">→</span>
+        </li>
+        <li>
+          <span class="num">50</span>
+          <span class="date">2 Des 2026</span>
+          <div>
+            <h3><a href="artikel?slug=riset-50-artex">ARTEX: Pentest Otonom yang Menyimpan Bukti</a></h3>
+            <p>ARTEX adalah pentest otonom self-hosted yang mengikat tiap temuan ke bukti request dan response. Pipeline lengkapnya jalan di sandbox, tapi dengan model lokal 0,5B agen hanya fetch homepage dan menemukan 0 temuan.</p>
+          </div>
+          <span class="arrow">→</span>
+        </li>
+        <li>
+          <span class="num">51</span>
+          <span class="date">2 Des 2026</span>
+          <div>
+            <h3><a href="artikel?slug=riset-51-nod">Nod: Agen Pribadi yang Punya Komputer Sendiri</a></h3>
+            <p>Nod adalah agen pribadi dari n8n Labs dengan komputer sendiri, browser Chromium, dan trust check berlapis. Test trust-jev 17 dari 17 lolos dan 3 file trust intinya terverifikasi, meski server penuhnya belum bisa jalan di sandbox.</p>
+          </div>
+          <span class="arrow">→</span>
+        </li>
+        <li>
+          <span class="num">52</span>
+          <span class="date">2 Des 2026</span>
+          <div>
+            <h3><a href="artikel?slug=riset-52-plannotator">Plannotator: Meja Review di Browser untuk Rencana Agen AI</a></h3>
+            <p>Plannotator membuka rencana, diff, dan PR agen AI di browser untuk dianotasi dan dikirim balik sebagai feedback. Binary resminya terverifikasi berjalan, dan mode remote-nya terbukti listen tanpa login.</p>
+          </div>
+          <span class="arrow">→</span>
+        </li>
+        <li>
+          <span class="num">53</span>
+          <span class="date">2 Des 2026</span>
+          <div>
+            <h3><a href="artikel?slug=riset-53-e2b">E2B: Sandbox Cloud Open-Source untuk Agen AI</a></h3>
+            <p>E2B menjalankan kode hasil agen AI di satu Firecracker microVM per sandbox, dengan pause, resume, dan fork dari snapshot. Repo SDK-nya mencatat 15.096 star, lisensi Apache-2.0, dan runtime-nya open-source penuh.</p>
+          </div>
+          <span class="arrow">→</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap-wide footer-in">
+    <p class="footer-logos">
+      <a href="https://webiz.id"><img class="logo-webiz" src="../assets/webiz-logo.webp" alt="webiz.id" width="166" height="44"></a>
+      <a href="https://neugi.com"><img class="logo-neugi" src="../assets/neugi-logo.jpg" alt="NEUGI" width="90" height="60"></a>
+    </p>
+    <div class="footer-grid">
+      <span>NEUGI · Laboratorium Riset AI · Rangga Prayoga Hermawan</span>
+      <span><a href="../kantor">Kantor 3D</a> · <a href="/riset">Riset</a> · <a href="../models">Models</a> · <a href="../proyek">Proyek</a> · <a href="../tentang">Tentang</a> · <a href="../arsip">Arsip</a> · <a href="../guestbook/">Buku Tamu</a></span>
+      <span>Media sosial <a href="https://www.instagram.com/rangga.p.h">@rangga.p.h</a> · Kode sumber <a href="https://github.com/neugi-lab">neugi-lab</a> · <a href="https://github.com/atharia-agi">atharia-agi</a></span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/neugi-lang.js"></script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/research.js"></script>
+</body>
+</html>

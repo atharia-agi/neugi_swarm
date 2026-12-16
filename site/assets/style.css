@@ -389,3 +389,4 @@ html[data-theme="light"] .masthead .nav-toggle span{background:#e9ede4}
 #roomFollowCard .mini-avatar{filter:saturate(.5) contrast(1.1)}
 .office-telemetry-bottom{top:auto;bottom:10px;left:auto;right:12px;color:#c8d2c2;border-color:rgba(141,245,4,.3)}
 .viewer,#office-viewer{box-shadow:0 0 0 1px rgba(141,245,4,.25),0 30px 70px -38px rgba(141,245,4,.35)}
+@media(max-width:640px){.founder-figure{max-width:240px}}

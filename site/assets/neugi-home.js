@@ -52,7 +52,7 @@ about_h2:"Riset dulu, klaim belakangan.",
 about_p:"NEUGI (Neu General Intelligence) didirikan oleh Rangga Prayoga Hermawan tahun 2025, berangkat dari keyakinan bahwa masa depan kecerdasan buatan tidak boleh dimonopoli segelintir infrastruktur tertutup. Lewat laboratorium riset kami dan pengembangan SMAR, kami membangun fondasi AI yang terbuka untuk diuji, tangguh secara teknis, dan berdaulat di tangan penggunanya. Kami masih di awal jalan: yang kami janjikan adalah riset yang bisa diperiksa, bukan klaim yang tidak bisa dibuktikan.",
 callout:"Didirikan 2025 · Solo founder · SMAR Zero 3,46 GB · SWARAI · DigiDam · webiz.id",
 link_email:"Hubungi lewat email (rangga@neugi.com)",
-prog_h:"Program dan keanggotaan",prog_sub:"Hanya program yang sudah resmi diterima. Klaim mengikuti bukti, bukan sebaliknya.",
+smar_size:"3,46 GB",founder_role:"Pendiri · NEUGI",prog_aws_title:"Program Startup Cloud",prog_aws_sub:"Jalur Founders",prog_sec_title:"Keamanan",prog_repo_title:"Repositori Model",prog_amp_title:"Analitik Produk",prog_amp_sub:"Paket Startup",foot_social:"Media sosial",foot_source:"Kode sumber",foot_source_caps:"KODE SUMBER",prog_h:"Program dan keanggotaan",prog_sub:"Hanya program yang sudah resmi diterima. Klaim mengikuti bukti, bukan sebaliknya.",
 prog_aws:"NeuGI diterima di program startup cloud jalur Founders untuk startup AI.",prog_aws_proof:"Disetujui Desember 2026",
 prog_sparcle:"Atharia tercatat di Hall of Fame keamanan untuk temuan pada ekstensi peramban.",prog_sparcle_proof:"Lihat Hall of Fame",
 prog_hf:"Model NeuGI terbit publik: SMAR Zero, SWARAI, dan SWARAI ASR.",prog_hf_proof:"Lihat model publik",
@@ -75,7 +75,7 @@ about_h2:"Research first, claims later.",
 about_p:"NEUGI (Neu General Intelligence) was founded by Rangga Prayoga Hermawan in 2025, out of the conviction that the future of artificial intelligence must not be monopolized by a handful of closed infrastructures. Through our research laboratory and the development of SMAR, we build an AI foundation that is open to testing, technically resilient, and sovereign in its users' hands. We are still at the beginning: what we promise is research that can be checked, not claims that cannot be proven.",
 callout:"Founded 2025 · Solo founder · SMAR Zero 3.46 GB · SWARAI · DigiDam · webiz.id",
 link_email:"Contact by email (rangga@neugi.com)",
-prog_h:"Programs and memberships",prog_sub:"Only programs officially accepted. Claims follow proof, never the reverse.",
+smar_size:"3.46 GB",founder_role:"Founder · NEUGI",prog_aws_title:"Cloud Startup Program",prog_aws_sub:"Founders",prog_sec_title:"Security",prog_repo_title:"Model Repository",prog_amp_title:"Product Analytics",prog_amp_sub:"Startup Plan",foot_social:"Social media",foot_source:"Source code",foot_source_caps:"SOURCE CODE",prog_h:"Programs and memberships",prog_sub:"Only programs officially accepted. Claims follow proof, never the reverse.",
 prog_aws:"NeuGI is accepted into a cloud startup program on the Founders track for AI startups.",prog_aws_proof:"Approved December 2026",
 prog_sparcle:"Atharia is listed in a security Hall of Fame for a finding in a browser extension.",prog_sparcle_proof:"View the Hall of Fame",
 prog_hf:"NeuGI models are published in public: SMAR Zero, SWARAI, and SWARAI ASR.",prog_hf_proof:"View public models",
@@ -85,6 +85,10 @@ let lang=localStorage.getItem("neugi-ship-lang")||"en";
 let theme=localStorage.getItem("neugi-ship-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
 function render(){
  document.documentElement.lang=lang;window.__neugiLang=lang;
+ document.title=lang==="id"?"NEUGI (Neu General Intelligence) · Riset AI & Ekosistem Agen Otonom":"NEUGI (Neu General Intelligence) · AI Research & Autonomous Agent Ecosystem";
+ var md=document.querySelector('meta[name="description"]');if(md)md.content=lang==="id"?md.dataset.id||md.content:"NeuGI is an AI research laboratory: local-first models, autonomous agents, Indonesian voice, and public research with checkable evidence.";
+ document.querySelectorAll("[data-aria-id]").forEach(el=>el.setAttribute("aria-label",lang==="id"?el.dataset.ariaId:el.dataset.ariaEn));
+ var tb=document.getElementById("theme-btn");if(tb){tb.setAttribute("aria-label",lang==="id"?"Mode gelap / terang":"Dark / light mode");tb.title=tb.getAttribute("aria-label")}
  document.documentElement.dataset.theme=theme;
  document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=T[lang][el.dataset.i18n]||""});
  document.getElementById("h1").innerHTML=T[lang].h1;
@@ -94,9 +98,9 @@ function render(){
   `<div class="who"><span class="hex" style="background:${c[1]}"></span><strong>${c[0]}</strong><span class="role">· ${lang==="id"?c[2]:c[3]}</span></div>`).join("");
  document.getElementById("faq").innerHTML=FAQ.map((f,i)=>
   `<details class="faq-item"${i===0?" open":""}><summary><svg class="ic"><use href="#i-chev"/></svg>${lang==="id"?f.id_q:f.en_q}</summary><p>${lang==="id"?f.id_a:f.en_a}</p></details>`).join("");
- const nav=[["/kantor","nav_kantor"],["/riset","nav_riset"],["/smar",null],["/proyek","nav_proyek"],["/tentang","nav_tentang"],["/arsip","nav_arsip"],["guestbook/","nav_tamu"]];
+ const nav=[["/kantor","nav_kantor"],["/riset","nav_riset"],["/models",null],["/proyek","nav_proyek"],["/tentang","nav_tentang"],["/arsip","nav_arsip"],["guestbook/","nav_tamu"]];
  document.getElementById("footer-nav").innerHTML=nav.map(n=>
-  `<a href="${n[0]}">${n[1]?T[lang][n[1]]:"SMAR"}</a>`).join(" · ");
+  `<a href="${n[0]}">${n[1]?T[lang][n[1]]:"Models"}</a>`).join(" · ");
 }
 document.getElementById("lang-btn").onclick=()=>{lang=lang==="id"?"en":"id";localStorage.setItem("neugi-ship-lang",lang);render();document.dispatchEvent(new CustomEvent("neugi-lang",{detail:lang}))};
 const menuBtn=document.getElementById("menu-btn"),mainNav=document.getElementById("main-nav");
@@ -105,5 +109,5 @@ menuBtn.onclick=()=>setMenu(!mainNav.classList.contains("open"));
 mainNav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>setMenu(false)));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")setMenu(false)});
 document.getElementById("theme-btn").onclick=()=>{theme=theme==="dark"?"light":"dark";localStorage.setItem("neugi-ship-theme",theme);render()};
-function tick(){document.getElementById("clock").textContent=new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date())}
+function tick(){document.getElementById("clock").textContent=new Intl.DateTimeFormat(lang==="id"?"id-ID":"en-GB",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date())}
 tick();setInterval(tick,1000);render();
