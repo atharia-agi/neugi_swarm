@@ -212,7 +212,7 @@
     function micDenied() {
       endSession('mic-denied', 'Izin mikrofon ditolak');
       cap.textContent = 'Ketuk ikon gembok/setelan situs di bilah alamat, izinkan Mikrofon untuk neugi.com, lalu tekan Coba lagi. Bila tidak ada pilihan, muat ulang halaman.';
-      retryBtn.hidden = false;
+      retryBtn.hidden = false; cutBtn.hidden = true;
     }
 
     function checkLimits() {
@@ -336,7 +336,7 @@
         cap.textContent = 'Tutup sesi di tab lain dulu, lalu tekan tombol ini lagi.';
         return;
       }
-      retryBtn.hidden = true; endBtn.textContent = 'Akhiri sesi';
+      retryBtn.hidden = true; cutBtn.hidden = false; endBtn.textContent = 'Akhiri sesi';
       S.active = true; S.turns = 0; S.startedAt = Date.now(); touch();
       fab.dataset.on = '1'; fabLabel.textContent = 'Sesi suara aktif';
       hist.innerHTML = '';
