@@ -24,8 +24,8 @@ const POSTS=[
   en_p:"A collection of 134 DESIGN.md files from famous brands with 139,387 stars: copy one file into a project and a coding agent knows the visual style, with brand and accuracy caveats worth reading."}];
 const FAQ=[
  {id_q:"Apa itu NeuGI?",en_q:"What is NeuGI?",
-  id_a:"NeuGI adalah Laboratorium Riset AI yang didirikan Rangga Prayoga Hermawan pada 29 Juli 2025. Fokusnya AI lokal dan terbuka untuk Indonesia: model, framework agen, suara, riset publik, dan produk yang bisa diperiksa buktinya. Prinsipnya sederhana, riset dulu, klaim belakangan.",
-  en_a:"NeuGI is an AI Research Laboratory founded by Rangga Prayoga Hermawan on 29 July 2025. Its focus is local, open AI for Indonesia: models, agent frameworks, voice, public research, and products whose evidence can be checked. The principle is simple: research first, claims later."},
+  id_a:"NeuGI adalah Laboratorium Riset AI yang didirikan Rangga Prayoga Hermawan pada 2025. Fokusnya AI lokal dan terbuka untuk Indonesia: model, framework agen, suara, riset publik, dan produk yang bisa diperiksa buktinya. Prinsipnya sederhana, riset dulu, klaim belakangan.",
+  en_a:"NeuGI is an AI Research Laboratory founded by Rangga Prayoga Hermawan in 2025. Its focus is local, open AI for Indonesia: models, agent frameworks, voice, public research, and products whose evidence can be checked. The principle is simple: research first, claims later."},
  {id_q:"Apa hubungan NeuGI, SMAR, dan SWARAI?",en_q:"How do NeuGI, SMAR, and SWARAI relate?",
   id_a:"SMAR adalah lini model dan framework agen NeuGI. SWARAI adalah lini suaranya, model suara Bahasa Indonesia dan Inggris. Keduanya bagian dari satu ekosistem: framework yang berpikir, model yang bisa diganti, dan suara yang bisa dipilih.",
   en_a:"SMAR is NeuGI's model and agent framework line. SWARAI is its voice line, an Indonesian and English voice model. Both are part of one ecosystem: a framework that thinks, a model that can be swapped, and a voice that can be chosen."},
