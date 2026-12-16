@@ -10,14 +10,14 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Chakra+Petch:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
 <header class="masthead">
   <div class="wrap-wide masthead-in">
     <a class="logo-link" href="../"><img class="logo-img" src="../assets/neugi-logo.jpg" alt="NEUGI" width="132" height="62"></a>
-    <span class="tagline">NeuGI · Riset AI</span>
+    <span class="tagline">Laboratorium Riset AI</span>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Buka menu"><span></span><span></span><span></span></button>
     <nav class="nav" id="main-nav" aria-label="Navigasi utama">
       <a href="../kantor">Kantor 3D</a>
@@ -36,13 +36,14 @@
     <div class="wrap">
       <div class="article-head">
         <span class="kicker" data-research-kicker>Riset</span>
-        <h1 class="display" data-research-title>Memuat…</h1>
+        <h1 class="display" data-research-title>Loading…</h1>
         <div class="article-meta">
           <span data-research-date></span>
         </div>
       </div>
       <div class="article-body" data-research-body></div>
-      <p data-research-notfound hidden>Artikel tidak ditemukan atau belum terbit. <a href="/riset">Kembali ke daftar riset</a>.</p>
+      <p data-research-notfound hidden><span data-notfound-text>Article not found or not published yet.</span> <a href="/riset" data-back-link>Back to research list</a>.</p>
+      <p class="small" data-research-langnote hidden></p>
     </div>
   </article>
 </main>
@@ -56,10 +57,11 @@
     <div class="footer-grid">
       <span>NeuGI · Rangga Prayoga Hermawan</span>
       <span><a href="../kantor">Kantor 3D</a> · <a href="/riset">Riset</a> · <a href="../smar">SMAR</a> · <a href="../proyek">Proyek</a> · <a href="../tentang">Tentang</a> · <a href="../arsip">Arsip</a> · <a href="../guestbook/">Buku Tamu</a></span>
-      <span>Instagram <a href="https://www.instagram.com/rangga.p.h">@rangga.p.h</a> · GitHub <a href="https://github.com/atharia-agi">atharia-agi</a></span>
+      <span>Instagram <a href="https://www.instagram.com/rangga.p.h">@rangga.p.h</a> · GitHub <a href="https://github.com/neugi-lab">neugi-lab</a> · <a href="https://github.com/atharia-agi">atharia-agi</a></span>
     </div>
   </div>
 </footer>
+<script src="../assets/neugi-lang.js"></script>
 <script src="../assets/nav.js"></script>
 <script src="../assets/research.js"></script>
 </body>

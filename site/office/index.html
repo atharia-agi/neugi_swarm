@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:,">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Chakra+Petch:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <title>Kantor 3D · Tim Riset NeuGI | NEUGI</title>
 <meta name="description" content="Lihat cuplikan aktivitas tim riset AI NEUGI di kantor 3D: transparan, diperbarui berkala.">
 <!-- Showcase publik kantor 3D (read-only). Variabel showcase dari
@@ -14,7 +17,7 @@
   * { box-sizing: border-box; }
   html, body { height: 100%; }
   body {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: "Chakra Petch", sans-serif;
     font-size: 14px; line-height: 1.5; color: #e6e6e6;
     margin: 0; background: #0f1115; color-scheme: dark;
   }
@@ -24,8 +27,8 @@
     min-height: 44px; cursor: pointer;
   }
   button:hover { background: #2d333b; }
-  button:focus-visible { outline: 2px solid #4ade80; outline-offset: 1px; }
-  .volt { color: #a3ff00; }
+  button:focus-visible { outline: 2px solid #8df504; outline-offset: 1px; }
+  .volt { color: #8df504; }
   header.top { padding: .9rem 1rem .5rem; }
   header.top h1 { font-size: 0.9rem; margin: 0; }
   header.top .sub { margin: .2rem 0 0; font-size: 0.8rem; color: #9aa0a6; }
@@ -50,16 +53,16 @@
     white-space: nowrap; overflow: hidden;
   }
   .bubble .txt { overflow: hidden; text-overflow: ellipsis; }
-  .bubble .glyph { color: #a3ff00; flex: none; display: flex; }
+  .bubble .glyph { color: #8df504; flex: none; display: flex; }
   .bubble .time { color: #9aa0a6; font-size: 0.7rem; flex: none; }
   .bubble.status.stale { opacity: .55; }
-  .bubble.status.boss { border: 2px solid #a3ff00; }
-  .bubble.speech { border-color: #a3ff00; }
+  .bubble.status.boss { border: 2px solid #8df504; }
+  .bubble.speech { border-color: #8df504; }
   /* Overview: pill tugas dikecilkan supaya tidak menutupi ruangan
-     (cek visual 26 Nov 2026 — pill "REVIEW plan LoRA…" menutupi
+     (cek visual 26 Nov 2026, pill "REVIEW plan LoRA…" menutupi
      sebagian besar lab di tampilan overview). */
   #roomBubbles.overview .bubble { max-width: 150px; }
-  /* Zoom jauh: sembunyikan teks tugas, tinggal nama + wajah —
+  /* Zoom jauh: sembunyikan teks tugas, tinggal nama + wajah , 
      pill kecil = tidak menumpuk jauh dari avatarnya. */
   #roomBubbles.far-zoom .bubble { max-width: 120px; font-size: 0.7rem; padding: .1rem .3rem; }
   #roomBubbles.far-zoom .bubble .txt,
@@ -107,7 +110,7 @@
   #roomPortraits .portrait .portrait-name { font-size: 10px; line-height: 1.2; color: #e6e6e6; }
   #roomPortraits .portrait .portrait-role { font-size: 10px; line-height: 1.2; color: #9aa0a6; }
   #roomPortraits .portrait.active {
-    outline: 2px solid #a3ff00; outline-offset: 1px; border-color: #a3ff00;
+    outline: 2px solid #8df504; outline-offset: 1px; border-color: #8df504;
   }
   #roomPortraits .portrait.dim { opacity: .55; }
 
@@ -116,12 +119,39 @@
     .bubble .txt, .bubble .time { display: none; }
     .bubble { max-width: none; padding: .15rem .3rem; }
   }
+
+  html{zoom:.8}
+  html[data-theme="light"] body{background:#e8eae9;color:#0a0d0b}
+  .masthead{background:#070908;color:#e9ede4;border-bottom:3px solid #8df504}
+  .masthead-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;max-width:1240px;margin:0 auto;padding:10px 24px}
+  .masthead .logo-img{width:110px;height:52px;object-fit:cover;display:block}
+  .masthead .tagline{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#a7b0a2}
+  .masthead .nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 18px;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;text-transform:uppercase}
+  .masthead .nav a{color:#e9ede4;text-decoration:none}
+  .masthead .nav a:hover,.masthead .nav a[aria-current="page"]{color:#8df504}
+  .masthead .toggles{display:flex;gap:8px;align-items:center}
+  .masthead #lang-btn,.masthead #theme-btn,.masthead .nav-toggle{background:#101410;color:#e9ede4;border:1px solid #2a3328;min-height:40px;padding:.35rem .55rem;display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+  .masthead #lang-btn:hover,.masthead #theme-btn:hover{color:#8df504;border-color:#8df504}
+  .hdr-ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+  .masthead .nav-toggle{display:none;flex-direction:column;gap:4px;justify-content:center}
+  .masthead .nav-toggle span{display:block;width:18px;height:2px;background:#e9ede4}
+  header.top h1{font-family:"Orbitron",sans-serif;font-weight:800;letter-spacing:.5px}
+  .footer{background:#070908;color:#e9ede4;border-top:3px solid #8df504;padding:18px 24px;font-family:"JetBrains Mono",monospace;font-size:12px}
+  .footer a{color:#e9ede4}.footer a:hover{color:#8df504}
+  @media(max-width:760px){.masthead .nav{display:none;width:100%;flex-direction:column;padding:10px 0}.masthead .nav.open{display:flex}.masthead .nav-toggle{display:inline-flex}}
 </style>
 </head>
 <body>
+<header class="masthead"><div class="masthead-in">
+<a class="logo-link" href="../"><img class="logo-img" src="../assets/neugi-logo.jpg" alt="NEUGI" width="110" height="52"></a>
+<span class="tagline">Laboratorium Riset AI</span>
+<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Menu"><span></span><span></span><span></span></button>
+<nav class="nav" id="main-nav" aria-label="Main navigation">
+<a href="../kantor" aria-current="page">Kantor 3D</a><a href="../riset">Riset</a><a href="../smar">SMAR</a><a href="../proyek">Proyek</a><a href="../tentang">Tentang</a><a href="../arsip">Arsip</a><a href="../guestbook/">Buku Tamu</a>
+</nav></div></header>
 <header class="top">
   <h1>Kantor Virtual <span class="volt">3D</span></h1>
-  <p class="sub">Tampilan publik read-only — tanpa login, tanpa posting. Data cuplikan diperbarui berkala.</p>
+  <p class="sub">Tampilan publik read-only, tanpa login, tanpa posting. Data cuplikan diperbarui berkala.</p>
 </header>
 <main>
   <section id="hero" aria-label="Kantor virtual">
@@ -140,12 +170,15 @@
   <section id="cards" aria-label="Portrait agen">
     <div id="roomPortraits" aria-label="Portrait agen"></div>
   </section>
-  <p class="foot">Showcase statis — tidak ada server, tidak ada data live. Cuplikan diperbarui berkala oleh tim.</p>
+  <p class="foot">Showcase statis, tidak ada server, tidak ada data live. Cuplikan diperbarui berkala oleh tim.</p>
 </main>
 <div id="fsOverlay" hidden>
   <div id="stageFs" class="stage"></div>
   <button id="btnExitFs" type="button" aria-label="Keluar layar penuh">&times; Keluar <span class="key">Esc</span></button>
 </div>
+<footer class="footer"><span>NEUGI · Laboratorium Riset AI · Rangga Prayoga Hermawan</span> · <a href="../kantor">Kantor 3D</a> · <a href="../riset">Riset</a> · <a href="../smar">SMAR</a> · <a href="../proyek">Proyek</a> · <a href="../tentang">Tentang</a> · <a href="../arsip">Arsip</a> · <a href="../guestbook/">Buku Tamu</a> · GitHub <a href="https://github.com/neugi-lab">neugi-lab</a> · <a href="https://github.com/atharia-agi">atharia-agi</a></footer>
+<script src="../assets/neugi-lang.js"></script>
+<script src="../assets/nav.js"></script>
 <script type="module" src="./room-showcase.js"></script>
 </body>
 </html>
