@@ -293,3 +293,21 @@ a:hover{background:var(--volt);color:#070908}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 html{zoom:.8}
+
+/* Uniform header with homepage */
+.masthead{position:sticky;top:0;z-index:40;background:#070908;border-bottom:1px solid var(--volt)}
+.masthead-in{min-height:72px;gap:20px}
+.logo-link{background:#000;padding:5px 10px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.logo-img{height:40px;width:auto}
+.tagline{font-family:"JetBrains Mono",monospace;letter-spacing:.18em;color:#a7b0a2}
+.nav{gap:4px}.nav a{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:9px 11px;border:1px solid transparent}
+.nav a:hover{border-color:#2a3328}
+#lang-btn{font-family:"JetBrains Mono",monospace;font-size:12px;min-height:36px;padding:7px 12px;border:1px solid #2a3328;background:#101410;color:var(--cream);cursor:pointer;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+#lang-btn:hover{color:var(--volt)}
+body{background-image:linear-gradient(rgba(141,245,4,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(141,245,4,.06) 1px,transparent 1px);background-size:56px 56px}
+
+#theme-btn{font-family:"JetBrains Mono",monospace;font-size:12px;min-height:36px;padding:7px 12px;border:1px solid #2a3328;background:#101410;color:var(--cream);cursor:pointer}
+html[data-theme="light"]{--cream:#0a0d0b;--paper:#e8eae9;--ink-soft:#4d5751;--line:#b7beba}
+html[data-theme="light"] body{background-color:#e8eae9;color:#0a0d0b}
+html[data-theme="light"] .post-list li,html[data-theme="light"] .agent,html[data-theme="light"] .founder,html[data-theme="light"] .callout,html[data-theme="light"] .archive-note,html[data-theme="light"] .badge,html[data-theme="light"] .pager a,html[data-theme="light"] .pager span{background:#f4f6f5;color:#0a0d0b}
+html[data-theme="light"] .footer{color:#e9ede4} html[data-theme="light"] .footer-grid a{color:#e9ede4}

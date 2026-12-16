@@ -50,9 +50,9 @@
     if (old) old.parentNode.removeChild(old);
     if (totalPages <= 1) return;
     var nav = el('nav', 'pager');
-    nav.setAttribute('aria-label', 'Halaman riset');
+    var en=(window.__neugiLang||'en')==='en'; nav.setAttribute('aria-label', en?'Research pages':'Halaman riset');
     if (page > 1) {
-      var prev = el('a', null, '← Sebelumnya');
+      var prev = el('a', null, en?'← Previous':'← Sebelumnya');
       prev.setAttribute('href', pageHref(page - 1));
       nav.appendChild(prev);
     }
@@ -68,7 +68,7 @@
       }
     }
     if (page < totalPages) {
-      var next = el('a', null, 'Berikutnya →');
+      var next = el('a', null, en?'Next →':'Berikutnya →');
       next.setAttribute('href', pageHref(page + 1));
       nav.appendChild(next);
     }
@@ -96,17 +96,17 @@
          selalu tampil "01" padahal riset tim sudah ratusan. Item tanpa
          nomor di slug (artikel lama) tampil strip, bukan nomor karangan. */
       var m = /^riset-(\d+)-/.exec(item.slug || '');
-      li.appendChild(el('span', 'num', m ? m[1] : '—'));
+      li.appendChild(el('span', 'num', m ? m[1] : '--'));
       li.appendChild(el('span', 'date', shortDate(item.date)));
       var div = el('div');
       var h3 = el('h3');
-      var a = el('a', null, item.title);
+      var en=(window.__neugiLang||localStorage.getItem('neugi-ship-lang')||'en')==='en'; var a = el('a', null, en && item.title_en ? item.title_en : item.title);
       a.setAttribute('href', articleHref(item));
       h3.appendChild(a);
       div.appendChild(h3);
-      div.appendChild(el('p', null, item.dek || ''));
+      div.appendChild(el('p', null, en && item.dek_en ? item.dek_en : (item.dek || '')));
       if (item.reel_candidate && item.reel_hook) {
-        div.appendChild(el('p', 'reel-hook', 'Kandidat reel: ' + item.reel_hook));
+        div.appendChild(el('p', 'reel-hook', (en?'Reel candidate: ':'Kandidat reel: ') + item.reel_hook));
       }
       li.appendChild(div);
       li.appendChild(el('span', 'arrow', '→'));
@@ -149,8 +149,9 @@
     var lists = document.querySelectorAll('[data-research-list]');
     if (lists.length) {
       fetchResearch().then(function (items) {
-        if (!items) return; /* gagal: biarkan daftar statis */
+        if (!items) return;
         lists.forEach(function (ul) { renderList(ul, items); });
+        document.addEventListener('neugi-lang', function(){ lists.forEach(function(ul){ renderList(ul, items); }); });
       });
     }
     renderArticle();
