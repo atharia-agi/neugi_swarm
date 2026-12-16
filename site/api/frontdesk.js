@@ -120,6 +120,26 @@ const KB = {
   "sumber": "isi neugi.com + harga webiz.id catatan proyek, verifikasi ulang sebelum live"
 };
 
+
+const EN = {
+  greeting: 'Hello, I am the NeuGI frontdesk. My voice is synthetic. Ask about research, models, services, or pricing.',
+  done: 'Demo session finished. Thank you, our human team can continue through the contact on neugi.com.',
+  human: 'That is sensitive, please do not use the voice demo. I will hand you to our human team through the official neugi.com contact.',
+  fallback: 'That is outside my demo knowledge base. Ask about research, models, services, or pricing, or contact our human team through neugi.com.',
+  kb: {
+    'neugi-apa': 'NeuGI is an AI research laboratory. It focuses on Indonesian language and voice models, agent architecture, and products that can run locally and privately. Research details are on the neugi.com research page.',
+    'smar-zero': 'SMAR Zero is an Indonesian language model by the neugi.com research team, available on the Models page. SMAR Atom is the small single file variant for local agent orchestration on limited devices.',
+    'swarai': 'SWARAI is an Indonesian voice model by the neugi.com research team, including SWARAI ASR for speech recognition and synthetic voices for voice interfaces. The voice you hear in this demo is synthetic, not a real person.',
+    'frontdesk': 'This is the NeuGI voice frontdesk demo: a full duplex architecture with a dynamic knowledge base from the website, so answers follow the latest lab data. The customer version runs locally and privately on their machines.',
+    'harga-landing': 'Landing page Rp990 thousand, 30 day refund guarantee, 50 percent deposit and full payment before handover.',
+    'harga-company': 'Company profile Rp1.9 million, 60 day refund guarantee, 50 percent deposit and full payment before handover.',
+    'layanan-chatbot': 'Chatbot add-on starts with consultation, around Rp3.5 to 4.5 million depending on needs, final confirmation through our human team.',
+    'maintenance': 'Maintenance starts with consultation, around Rp300 to 500 thousand per year.',
+    'program': 'NeuGI programs and memberships are in the Programs section on neugi.com. For partnerships or pilots, our human team follows up.',
+    'lokal-privat': 'The architecture can run locally and privately: data does not leave your office, and the language model can be replaced including a local one. This web demo is a limited version to try the experience.'
+  }
+};
+
 const LIMITS = {
   sessionMs: 180000, maxTurns: 12, maxEscalations: 6,
   hourlyCap: 150, idleMs: 90000, breakerMs: 300000, maxSessions: 500
@@ -190,7 +210,7 @@ function visitorKey(body, req) {
   return 'h:' + createHash('sha256').update(ip + '|' + ua).digest('hex').slice(0, 24);
 }
 
-async function escalate(question, now) {
+async function escalate(question, now, lang) {
   const mode = process.env.ESCALATION || 'keyless';
   if (mode === 'off') return null;
   if (mode === 'mock') return 'Jawaban eskalasi simulasi untuk pengujian pagar.';
@@ -201,7 +221,7 @@ async function escalate(question, now) {
       body: JSON.stringify({
         model: MODEL, max_tokens: 120, temperature: 0.3,
         messages: [
-          { role: 'system', content: 'Kamu frontdesk laboratorium riset AI NeuGI. Jawab Bahasa Indonesia, maksimal 2 kalimat pendek untuk diucapkan. Jangan mengarang harga, janji, atau data. Di luar pengetahuan, katakan tim manusia akan membantu.' },
+          { role: 'system', content: lang === 'en' ? 'You are the frontdesk of the NeuGI AI research laboratory. Answer in English, at most 2 short spoken sentences. Never invent prices, promises, or data. Outside your knowledge, say our human team will help.' : 'Kamu frontdesk laboratorium riset AI NeuGI. Jawab Bahasa Indonesia, maksimal 2 kalimat pendek untuk diucapkan. Jangan mengarang harga, janji, atau data. Di luar pengetahuan, katakan tim manusia akan membantu.' },
           { role: 'user', content: redact(question) }
         ]
       }),
@@ -222,10 +242,12 @@ async function handle(body, req, now) {
   sweep(now);
   const visitor = visitorKey(body, req);
   const action = body.action || 'turn';
+  const lang = body.lang === 'en' ? 'en' : 'id';
+  const pre = lang === 'en' ? 'en-' : '';
 
   if (action === 'start') {
     const s = newSession(visitor, now);
-    return { session: s.id, source: 'sapa', text: GREETING,
+    return { session: s.id, source: 'sapa', text: lang === 'en' ? EN.greeting : GREETING, audio: pre + 'sapa',
              limits: { sessionMs: LIMITS.sessionMs, maxTurns: LIMITS.maxTurns, idleMs: 40000 } };
   }
   if (action === 'end') {
@@ -240,7 +262,7 @@ async function handle(body, req, now) {
 
   if (s.turns >= LIMITS.maxTurns || now - s.start > LIMITS.sessionMs) {
     dropSession(s);
-    return { session: s.id, done: true, source: 'pagar', text: DONE_TEXT };
+    return { session: s.id, done: true, source: 'pagar', text: lang === 'en' ? EN.done : DONE_TEXT, audio: pre + 'selesai' };
   }
   s.turns++;
   const question = String(body.question || '').slice(0, 500);
@@ -250,16 +272,16 @@ async function handle(body, req, now) {
   };
 
   if (SENSITIVE.test(question))
-    return finish({ session: s.id, source: 'manusia', text: HUMAN_TEXT });
+    return finish({ session: s.id, source: 'manusia', text: lang === 'en' ? EN.human : HUMAN_TEXT, audio: pre + 'manusia' });
 
   const hit = kbAnswer(question);
-  if (hit) return finish({ session: s.id, source: 'kb', kb: hit.id, text: hit.jawaban });
+  if (hit) return finish({ session: s.id, source: 'kb', kb: hit.id, text: lang === 'en' ? (EN.kb[hit.id] || hit.jawaban) : hit.jawaban, audio: pre + 'kb-' + hit.id });
 
   if (s.escalations < LIMITS.maxEscalations) {
-    const ans = await escalate(question, now);
+    const ans = await escalate(question, now, lang);
     if (ans) { s.escalations++; return finish({ session: s.id, source: 'eskalasi', text: ans }); }
   }
-  return finish({ session: s.id, source: 'fallback', text: FALLBACK_TEXT });
+  return finish({ session: s.id, source: 'fallback', text: lang === 'en' ? EN.fallback : FALLBACK_TEXT, audio: pre + 'fallback' });
 }
 
 async function handler(req, res) {
