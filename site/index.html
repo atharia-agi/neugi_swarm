@@ -179,7 +179,7 @@ footer{border-top:1px solid var(--line);background:var(--hull);padding:36px 0 44
 @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
 
 /* switcher + hamburger */
-#lang-btn{min-width:46px;font-weight:700;letter-spacing:.08em}
+#lang-btn{display:flex;align-items:center;gap:5px;min-width:56px;font-weight:700;letter-spacing:.08em}#lang-btn .ic{width:16px;height:16px}#lang-label{font-size:11px;line-height:1}
 #lang-btn:hover,#theme-btn:hover,#menu-btn:hover{border-color:var(--accent);color:var(--accent-ink)}
 #menu-btn{display:none;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:42px;padding:7px}
 #menu-btn .bar{display:block;width:18px;height:2px;background:currentColor;transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .18s ease}
@@ -284,6 +284,7 @@ html{zoom:.8}
  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12 H20 M14 5 L21 12 L14 19"/></symbol>
  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M8 4 L16 12 L8 20"/></symbol>
  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2 V5 M12 19 V22 M2 12 H5 M19 12 H22 M4.5 4.5 L6.5 6.5 M17.5 17.5 L19.5 19.5 M19.5 4.5 L17.5 6.5 M6.5 17.5 L4.5 19.5"/></symbol>
+ <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12 H21 M12 3 C15 7 15 17 12 21 C9 17 9 7 12 3 Z"/></symbol>
  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15 A8.5 8.5 0 1 1 9 4 A7 7 0 0 0 20 15 Z"/></symbol>
 </svg>
 
@@ -303,9 +304,9 @@ html{zoom:.8}
    <a href="guestbook/" data-i18n="nav_tamu"></a>
   </nav>
   <span class="toggles">
-   <button id="lang-btn" aria-label="Switch language / Ganti bahasa">ID</button>
-   <button id="theme-btn" aria-label="Tema"><svg class="ic"><use href="#i-sun"/></svg></button>
-   <button id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
+   <button id="lang-btn" aria-label="Switch language / Ganti bahasa" title="Switch language / Ganti bahasa"><svg class="ic"><use href="#i-globe"/></svg><span id="lang-label">ID</span></button>
+   <button id="theme-btn" aria-label="Dark / light mode" title="Dark / light mode"><svg class="ic"><use href="#i-sun"/></svg></button>
+   <button id="menu-btn" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="main-nav"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
   </span>
  </div>
 </header>

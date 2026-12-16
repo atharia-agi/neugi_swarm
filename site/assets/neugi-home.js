@@ -78,7 +78,7 @@ function render(){
  document.documentElement.dataset.theme=theme;
  document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=T[lang][el.dataset.i18n]||""});
  document.getElementById("h1").innerHTML=T[lang].h1;
- document.getElementById("lang-btn").textContent=lang==="id"?"EN":"ID";
+ document.getElementById("lang-label").textContent=lang==="id"?"EN":"ID";
  document.querySelector("#theme-btn use").setAttribute("href",theme==="dark"?"#i-sun":"#i-moon");
  document.getElementById("crew").innerHTML=CREW.map(c=>
   `<div class="who"><span class="hex" style="background:${c[1]}"></span><strong>${c[0]}</strong><span class="role">· ${lang==="id"?c[2]:c[3]}</span></div>`).join("");

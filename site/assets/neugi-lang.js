@@ -26,20 +26,22 @@ function apply(){
   if(lang==="en" && T[id]) el.textContent=orig.get(el).replace(id,T[id]);
   else el.textContent=orig.get(el);
  });
- var b=document.getElementById("lang-btn"); if(b)b.textContent=lang==="en"?"ID":"EN";
+ var b=document.getElementById("lang-btn"); if(b){var s=b.querySelector(".lang-label"); if(s)s.textContent=lang==="en"?"ID":"EN";}
  document.dispatchEvent(new CustomEvent("neugi-lang",{detail:lang}));
 }
+function setThemeIcon(tb,theme){tb.innerHTML=theme==="dark"
+ ?'<svg class="hdr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2 V5 M12 19 V22 M2 12 H5 M19 12 H22 M4.5 4.5 L6.5 6.5 M17.5 17.5 L19.5 19.5 M19.5 4.5 L17.5 6.5 M6.5 17.5 L4.5 19.5"/></svg>'
+ :'<svg class="hdr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15 A8.5 8.5 0 1 1 9 4 A7 7 0 0 0 20 15 Z"/></svg>';}
 function init(){
  var head=document.querySelector(".masthead-in"); if(!head)return;
  var b=document.createElement("button"); b.id="lang-btn"; b.type="button";
- b.setAttribute("aria-label","Switch language / Ganti bahasa");
+ b.setAttribute("aria-label","Switch language / Ganti bahasa"); b.title="Switch language / Ganti bahasa"; b.innerHTML='<svg class="hdr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12 H21 M12 3 C15 7 15 17 12 21 C9 17 9 7 12 3 Z"/></svg><span class="lang-label">ID</span>';
  b.onclick=function(){lang=lang==="en"?"id":"en";localStorage.setItem("neugi-ship-lang",lang);apply();};
  var theme=localStorage.getItem("neugi-ship-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
  document.documentElement.dataset.theme=theme;
- var tb=document.createElement("button"); tb.id="theme-btn"; tb.type="button"; tb.textContent=theme==="dark"?"Light":"Dark";
- tb.setAttribute("aria-label","Theme / Tema");
- tb.onclick=function(){theme=theme==="dark"?"light":"dark";localStorage.setItem("neugi-ship-theme",theme);document.documentElement.dataset.theme=theme;tb.textContent=theme==="dark"?"Light":"Dark";};
- var toggle=head.querySelector(".nav-toggle");
+ var tb=document.createElement("button"); tb.id="theme-btn"; tb.type="button"; tb.setAttribute("aria-label","Dark / light mode"); tb.title="Dark / light mode"; setThemeIcon(tb,theme);
+ tb.onclick=function(){theme=theme==="dark"?"light":"dark";localStorage.setItem("neugi-ship-theme",theme);document.documentElement.dataset.theme=theme;setThemeIcon(tb,theme);};
+ var toggle=head.querySelector(".nav-toggle"); if(toggle){toggle.title="Menu"; if(!toggle.getAttribute("aria-label"))toggle.setAttribute("aria-label","Menu");}
  var wrap=document.createElement("span"); wrap.className="toggles";
  wrap.appendChild(b); wrap.appendChild(tb);
  if(toggle){head.insertBefore(wrap,toggle); wrap.appendChild(toggle);} else head.appendChild(wrap);
