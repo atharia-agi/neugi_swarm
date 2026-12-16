@@ -66,7 +66,9 @@
     '#fd-panel[data-state="dengar"] .fd-orb{animation:fd-pulse 1.2s ease-in-out infinite}',
     '#fd-panel[data-state="bicara"] .fd-orb{background:var(--fd-accent);color:var(--fd-on-accent)}',
     '@keyframes fd-pulse{50%{transform:scale(1.07)}}',
-    '#fd-status{text-align:center;font-weight:600;margin:0}',
+    '#fd-status{text-align:center;font-weight:600;margin:0;transition:opacity .18s ease,transform .18s ease}',
+    '.fd-turn{animation:fd-in .22s ease both}@keyframes fd-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}',
+    '#fd-panel[data-state="pikir"] .fd-orb{animation:fd-pulse 1s ease-in-out infinite}',
     '#fd-history{max-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin:14px 0 4px;padding-right:2px}',
     '#fd-history:empty{display:none}',
     '.fd-turn{font-size:13.5px;line-height:1.45;padding:9px 12px;border-radius:12px;max-width:88%}',
@@ -91,7 +93,7 @@
     '#fd-caption{font-size:11px;min-height:0;margin:4px 0 7px;line-height:1.4}',
     '.fd-row button{padding:8px 6px;font-size:12px}#fd-close{width:26px;height:26px;font-size:13px}',
     '.fd-disclaimer{font-size:9.5px;line-height:1.35;margin:7px 0 0}}',
-    '@media (prefers-reduced-motion:reduce){#fd-fab,#fd-panel,.fd-row button{animation:none;transition:none}}'
+    '@media (prefers-reduced-motion:reduce){#fd-fab,#fd-panel,.fd-row button,#fd-status,.fd-turn,.fd-orb{animation:none;transition:none}}'
   ].join('');
 
   var MIC_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
@@ -240,8 +242,20 @@
     var AUDIO_BASE = '/assets/frontdesk-audio/';
     /* audio ditanam base64 (repo hanya menerima teks): file data
        dimuat sekali saat widget init, diputar sebagai data URI */
-    (function loadAudioData(){ var sc=document.createElement('script');
-      sc.src='/assets/frontdesk-audio-data.js'; sc.async=true; document.head.appendChild(sc); })();
+    var fullAudioLoaded=false;
+    function loadFullAudio(){ if(fullAudioLoaded) return; fullAudioLoaded=true;
+      var sc=document.createElement('script'); sc.src='/assets/frontdesk-audio-data.js'; sc.async=true; document.head.appendChild(sc); }
+    (function loadGreetData(){ var sc=document.createElement('script');
+      sc.src='/assets/frontdesk-greet-data.js'; sc.async=true;
+      sc.onload=function(){ /* preload+decode sapaan bahasa terpilih sebelum klik */
+        try{ if(!S.audio){ S.audio=new Audio(); S.audio.preload='auto'; }
+          var g=global.__FD_AUDIO&&global.__FD_AUDIO[T().greetAudio];
+          if(g){ S.audio.src=g; S.audio.load(); } }catch(e){} };
+      document.head.appendChild(sc);
+      /* data audio penuh 2,9MB jangan blokir klik pertama: muat saat idle/hover */
+      if(global.requestIdleCallback) requestIdleCallback(loadFullAudio,{timeout:4000});
+      else setTimeout(loadFullAudio,3000);
+    })();
     function playAudioFile(name, text, thenListen) {
       addTurn('NeuGI', text); cap.textContent = text;
       var token = ++S.speakToken; S.speaking = true; touch();
@@ -390,7 +404,7 @@
       setState('dengar', T().listening);
       cap.textContent = T().ask;
       var rec = new SR();
-      rec.lang = T().recLang; rec.interimResults = true; rec.continuous = false;
+      rec.lang = T().recLang; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
       S.rec = rec;
       rec.onaudiostart = rec.onspeechstart = function () { touch(); };
       rec.onresult = function (e) {
@@ -421,30 +435,87 @@
         /* dengar ulang selama sesi aktif dan tidak sedang bicara/pikir,
            supaya ngobrol mengalir tanpa tekan tombol lagi */
         if (S.active && !S.speaking && !S.thinking && panel.dataset.state === 'dengar') {
-          setTimeout(function () { if (S.active && panel.dataset.state === 'dengar') listen(); }, 250);
+          setTimeout(function () { if (S.active && panel.dataset.state === 'dengar') listen(); }, 80);
         }
       };
       try { rec.start(); } catch (e) { /* sudah jalan */ }
     }
 
+    /* KB lokal cermin server: jawaban audio cache instan tanpa roundtrip,
+       giliran tetap disinkronkan ke server di latar untuk pagar sesi. */
+    var LOCAL_KB=[
+      ['neugi-apa',['neugi itu apa','neugi apa','laboratorium','lab riset'],'NeuGI adalah laboratorium riset AI. Fokusnya model bahasa dan suara Bahasa Indonesia, arsitektur agent, dan produk yang bisa dipasang lokal privat. Detail risetnya ada di halaman riset neugi.com.','NeuGI is an AI research laboratory. It focuses on Indonesian language and voice models, agent architecture, and products that can run locally and privately. Research details are on the neugi.com research page.'],
+      ['smar-zero',['smar zero','model smar','smar'],'SMAR Zero adalah model bahasa Bahasa Indonesia riset tim neugi.com, tersedia di halaman Models. SMAR Atom adalah varian kecil satu file untuk orkestrasi agent lokal di perangkat terbatas.','SMAR Zero is an Indonesian language model by the neugi.com research team, available on the Models page. SMAR Atom is the small single file variant for local agent orchestration on limited devices.'],
+      ['swarai',['swarai','model suara','suara ai'],'SWARAI adalah model suara Bahasa Indonesia riset tim neugi.com, termasuk SWARAI ASR untuk pengenalan suara dan suara sintetik untuk antarmuka bicara. Suara yang kamu dengar di demo ini sintetik, bukan orang asli.','SWARAI is an Indonesian voice model by the neugi.com research team, including SWARAI ASR for speech recognition and synthetic voices for voice interfaces. The voice you hear in this demo is synthetic, not a real person.'],
+      ['frontdesk',['frontdesk','tombol suara','demo ini','call center'],'Ini demo frontdesk suara NeuGI: arsitektur full duplex dengan knowledge base dinamis dari isi web, jadi jawabannya mengikuti data terbaru lab. Versi pelanggan dipasang lokal privat di mesin mereka.','This is the NeuGI voice frontdesk demo: a full duplex architecture with a dynamic knowledge base from the website, so answers follow the latest lab data. The customer version runs locally and privately on their machines.'],
+      ['harga-landing',['harga landing','landing page'],'Landing page Rp990 ribu, garansi refund 30 hari, DP 50 persen dan lunas sebelum serah terima.','Landing page Rp990 thousand, 30 day refund guarantee, 50 percent deposit and full payment before handover.'],
+      ['harga-company',['company profile'],'Company profile Rp1,9 juta, garansi refund 60 hari, DP 50 persen dan lunas sebelum serah terima.','Company profile Rp1.9 million, 60 day refund guarantee, 50 percent deposit and full payment before handover.'],
+      ['layanan-chatbot',['chatbot','tambah chatbot'],'Tambahan chatbot konsultasi dulu, kisaran Rp3,5 sampai 4,5 juta tergantung kebutuhan, konfirmasi akhir lewat tim manusia.','Chatbot add-on starts with consultation, around Rp3.5 to 4.5 million depending on needs, final confirmation through our human team.'],
+      ['maintenance',['maintenance','perawatan'],'Maintenance konsultasi dulu, kisaran Rp300 sampai 500 ribu per tahun.','Maintenance starts with consultation, around Rp300 to 500 thousand per year.'],
+      ['program',['program','membership','gabung'],'Program dan membership NeuGI ada di bagian Programs di neugi.com. Untuk kerja sama atau pilot, tim manusia yang menindaklanjuti.','NeuGI programs and memberships are in the Programs section on neugi.com. For partnerships or pilots, our human team follows up.'],
+      ['lokal-privat',['lokal','privat','data keluar','offline'],'Arsitekturnya bisa dipasang lokal privat: data tidak keluar kantor, model bahasa dapat diganti termasuk lokal. Demo web ini versi terbatas untuk mencoba pengalamannya.','The architecture can run locally and privately: data does not leave your office, and the language model can be replaced including a local one. This web demo is a limited version to try the experience.']
+    ];
+    function localKb(q){ var t=String(q).toLowerCase(),best=null,score=0;
+      for(var i=0;i<LOCAL_KB.length;i++) for(var j=0;j<LOCAL_KB[i][1].length;j++){
+        var tr=LOCAL_KB[i][1][j]; if(t.indexOf(tr)>=0&&tr.length>score){best=LOCAL_KB[i];score=tr.length;} }
+      return best; }
+    function syncTurn(q){ fetch('/api/frontdesk',{method:'POST',headers:{'content-type':'application/json'},keepalive:true,
+      body:JSON.stringify({action:'turn',session:S.session,visitor:visitorId(),question:q,lang:LANG})})
+      .then(function(r){return r.json();}).then(function(j){ if(j.session)S.session=j.session; }).catch(function(){}); }
     function ask(q) {
       if (!S.active || S.thinking) return;
       if (S.rec) { try { S.rec.onend = null; S.rec.stop(); } catch (e) {} }
-      S.turns++; touch(); S.thinking = true;
+      S.turns++; touch();
       addTurn(T().you, q);
+      var hit=localKb(q);
+      if (hit && !/(password|kata sandi|otp|kode verifikasi|rekening|kartu kredit|ktp|nik)/i.test(q)) {
+        syncTurn(q); /* pagar server tetap dihitung, suara tidak menunggu */
+        speak(LANG==='en'?hit[3]:hit[2], true, (LANG==='en'?'en-':'')+'kb-'+hit[0]);
+        return;
+      }
+      S.thinking = true;
       setState('pikir', T().thinking); cap.textContent = '';
+      /* eskalasi streaming: kalimat pertama diucapkan begitu tiba */
+      var spoken=false, queue=[], playing=false;
+      var pump=function(){ if(playing||!queue.length) return; playing=true;
+        var text=queue.shift(); spoken=true;
+        speakBrowser(text,false,false);
+        var iv=setInterval(function(){ if(!S.speaking){clearInterval(iv);playing=false;
+          if(queue.length)pump(); else if(S.active&&!S.thinking)listen(); } },150); };
       fetch('/api/frontdesk', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ action: 'turn', session: S.session, visitor: visitorId(), question: q, lang: LANG })
-      }).then(function (r) { return r.json(); }).then(function (j) {
+        body: JSON.stringify({ action: 'turn', session: S.session, visitor: visitorId(), question: q, lang: LANG, stream: true })
+      }).then(function (r) {
+        var ct=r.headers.get('content-type')||'';
+        if (!r.body || ct.indexOf('ndjson')<0) return r.json().then(function(j){ return {json:j}; });
+        var reader=r.body.getReader(), dec=new TextDecoder(), buf='';
+        var step=function(){ return reader.read().then(function(res){
+          if(res.done) return {streamed:true};
+          buf+=dec.decode(res.value,{stream:true});
+          var lines=buf.split('\n'); buf=lines.pop();
+          lines.forEach(function(line){ if(!line.trim())return; var j; try{j=JSON.parse(line);}catch(e){return;}
+            if(j.session)S.session=j.session;
+            if(j.type==='sentence'&&j.text){ queue.push(j.text); pump(); }
+            if(j.type==='final'&&j.text&&!spoken&&!queue.length){ queue.push(j.text); pump(); }
+            if(j.done) S._serverDone=true;
+          });
+          return step();
+        }); };
+        return step();
+      }).then(function (out) {
         S.thinking = false; touch();
         if (!S.active) return;
-        if (j.session) S.session = j.session;
-        if (j.done) { speak(j.text, false, j.audio); endSession('server-done', 'Sesi berakhir'); return; }
-        speak(j.text, true, j.audio);
+        if (out && out.json) { var j=out.json;
+          if (j.session) S.session = j.session;
+          if (j.done) { speak(j.text, false, j.audio); endSession('server-done', 'Sesi berakhir'); return; }
+          speak(j.text, true, j.audio); return;
+        }
+        if (!spoken && !queue.length) speak(T().conn, true, T().connAudio);
+        else if (!playing && S.active) listen();
+        if (S._serverDone) endSession('server-done','Sesi berakhir');
       }).catch(function () {
         S.thinking = false; touch();
-        if (S.active) speak(T().conn, true, T().connAudio);
+        if (S.active && !spoken) speak(T().conn, true, T().connAudio);
       });
     }
 
@@ -492,16 +563,20 @@
       cap.textContent = 'Izinkan mikrofon, sesudah itu langsung ngobrol.';
       S.timer = setInterval(checkLimits, 1000);
 
+      loadFullAudio();
       var micReady = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
         ? navigator.mediaDevices.getUserMedia({ audio: true })
         : Promise.reject(new Error('no-mic'));
-      micReady.then(function (stream) {
-        if (!S.active) { stream.getTracks().forEach(function (t) { t.stop(); }); return null; }
-        S.stream = stream; watchVoice(stream); touch();
-        return fetch('/api/frontdesk', {
+      var startReady = fetch('/api/frontdesk', {
           method: 'POST', headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ action: 'start', visitor: visitorId(), lang: LANG })
-        }).then(function (r) { return r.json(); });
+        }).then(function (r) { return r.json(); }).catch(function(){ return null; });
+      /* mic dan sesi server paralel, bukan serial: hemat satu roundtrip */
+      Promise.all([micReady, startReady]).then(function (pair) {
+        var stream=pair[0], j=pair[1];
+        if (!S.active) { stream.getTracks().forEach(function (t) { t.stop(); }); return null; }
+        S.stream = stream; watchVoice(stream); touch();
+        return j;
       }).then(function (j) {
         if (!S.active || !j) return;
         S.session = j.session; touch();
@@ -525,8 +600,11 @@
     try { new MutationObserver(function () { var nl = siteLang(); if (nl !== LANG) { LANG = nl; applyLang(); } })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (e) {}
     global.addEventListener('storage', function (e) { if (e.key === 'neugi-ship-lang') { LANG = siteLang(); applyLang(); } });
+    fab.addEventListener('pointerenter', loadFullAudio); fab.addEventListener('touchstart', loadFullAudio, {passive:true});
     fab.addEventListener('click', startSession);
     retryBtn.addEventListener('click', startSession);
+    panel.querySelector('.fd-orb').addEventListener('click', function(){ if(S.active&&S.speaking){ stopSpeech(); touch(); listen(); } });
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape'&&S.active&&S.speaking){ stopSpeech(); touch(); listen(); } });
     cutBtn.addEventListener('click', function () {
       if (!S.active) return;
       stopSpeech(); touch(); listen(); /* barge-in: potong lalu langsung dengar */

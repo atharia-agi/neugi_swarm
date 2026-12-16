@@ -236,6 +236,56 @@ async function escalate(question, now, lang) {
   } catch (e) { breakerUntil = now + LIMITS.breakerMs; return null; }
 }
 
+function splitSentences(buf) {
+  const out=[]; let rest=buf;
+  const re=/^([\s\S]*?[.!?]+)(\s+|$)/;
+  let m; while((m=rest.match(re)) && m[1].trim().length>=12){ out.push(m[1].trim()); rest=rest.slice(m[0].length); }
+  return { sentences: out, rest };
+}
+async function escalateStream(question, now, lang, emit) {
+  const mode = process.env.ESCALATION || 'keyless';
+  if (mode === 'off') return null;
+  if (mode === 'mock') { emit('Jawaban eskalasi simulasi.'); emit('Untuk pengujian pagar.'); return 'Jawaban eskalasi simulasi. Untuk pengujian pagar.'; }
+  if (now < breakerUntil || escalationTimes.length >= LIMITS.hourlyCap) return null;
+  try {
+    const r = await fetch(GATEWAY, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: MODEL, max_tokens: 120, temperature: 0.3, stream: true,
+        messages: [
+          { role: 'system', content: lang === 'en' ? 'You are the frontdesk of the NeuGI AI research laboratory. Answer in English, at most 2 short spoken sentences. Never invent prices, promises, or data. Outside your knowledge, say our human team will help.' : 'Kamu frontdesk laboratorium riset AI NeuGI. Jawab Bahasa Indonesia, maksimal 2 kalimat pendek untuk diucapkan. Jangan mengarang harga, janji, atau data. Di luar pengetahuan, katakan tim manusia akan membantu.' },
+          { role: 'user', content: redact(question) }
+        ]
+      }),
+      signal: AbortSignal.timeout(15000)
+    });
+    if (r.status === 429 || !r.ok || !r.body) { breakerUntil = now + LIMITS.breakerMs; return null; }
+    escalationTimes.push(now);
+    const reader = r.body.getReader(); const dec = new TextDecoder();
+    let buf='', pending='', full='';
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const lines = buf.split('\n'); buf = lines.pop();
+      for (const line of lines) {
+        const t=line.trim(); if (!t.startsWith('data:')) continue;
+        const data=t.slice(5).trim(); if (data==='[DONE]') continue;
+        try { const j=JSON.parse(data);
+          const delta=j.choices&&j.choices[0]&&j.choices[0].delta?String(j.choices[0].delta.content||''):'';
+          if (delta) { pending+=delta; full+=delta;
+            const sp=splitSentences(pending); pending=sp.rest;
+            for (const sent of sp.sentences) emit(redact(sent).slice(0,400));
+          }
+        } catch(e) {}
+      }
+    }
+    if (pending.trim()) emit(redact(pending.trim()).slice(0,400));
+    const text=redact(full.trim()).slice(0,400);
+    return text || null;
+  } catch(e) { breakerUntil = now + LIMITS.breakerMs; return null; }
+}
+
 async function handle(body, req, now) {
   now = now || Date.now();
   body = body || {};
@@ -298,6 +348,33 @@ async function handler(req, res) {
     try { body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); }
     catch (e) { body = {}; }
   }
+  if (body && body.stream && body.action === 'turn') {
+    /* streaming hanya untuk eskalasi; KB/sensitif tetap JSON instan */
+    const q = String(body.question || '');
+    if (!SENSITIVE.test(q) && !kbAnswer(q)) {
+      sweep(Date.now());
+      const visitor = visitorKey(body, req);
+      let s = sessions.get(body.session);
+      if (!s || s.visitor !== visitor) s = newSession(visitor, Date.now());
+      s.lastActivity = Date.now();
+      if (s.turns < LIMITS.maxTurns && Date.now() - s.start <= LIMITS.sessionMs && s.escalations < LIMITS.maxEscalations) {
+        s.turns++;
+        res.statusCode = 200;
+        res.setHeader('content-type', 'application/x-ndjson');
+        res.setHeader('cache-control', 'no-store');
+        const emit = text => res.write(JSON.stringify({ type:'sentence', session:s.id, text }) + '\n');
+        const ans = await escalateStream(q.slice(0,500), Date.now(), body.lang==='en'?'en':'id', emit);
+        if (ans) { s.escalations++;
+          const done = s.turns >= LIMITS.maxTurns; if (done) dropSession(s);
+          res.write(JSON.stringify({ type:'final', session:s.id, source:'eskalasi', text:ans, done }) + '\n');
+          return res.end();
+        }
+        res.write(JSON.stringify({ type:'final', session:s.id, source:'fallback',
+          text: body.lang==='en' ? EN.fallback : FALLBACK_TEXT, audio:(body.lang==='en'?'en-':'')+'fallback' }) + '\n');
+        return res.end();
+      }
+    }
+  }
   const out = await handle(body, req);
   res.statusCode = 200;
   res.setHeader('content-type', 'application/json');
@@ -309,6 +386,8 @@ module.exports = handler;
 module.exports.handle = handle;
 module.exports.redact = redact;
 module.exports.kbAnswer = kbAnswer;
+module.exports.splitSentences = splitSentences;
+module.exports.escalateStream = escalateStream;
 module.exports.LIMITS = LIMITS;
 module.exports.KB = KB;
 module.exports._internals = {
