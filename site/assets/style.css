@@ -335,3 +335,57 @@ html[data-theme="light"] .masthead .nav-toggle span{background:#e9ede4}
 .masthead .hdr-ic{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:square}
 .masthead .lang-label{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.08em;line-height:1}
 @media (min-width:821px){.masthead-in .nav{order:2;margin-left:auto}.masthead-in .toggles{order:3;margin-left:0}}
+
+/* Office viewport grade, rev6 16 Dec 2026: desaturate pastel office
+   into spaceship black/grey/logo-green, scanline + vignette deck,
+   high-contrast agent labels. Viewer logic untouched. */
+#office-viewer-slot,#stageHero{position:relative;background:#070908;overflow:hidden;
+ clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
+#stageHero{border:1px solid #2a3328;border-radius:0}
+#roomWrap{background:#070908}
+#roomCanvas canvas,#office-viewer-slot canvas,#stageFs canvas{
+ filter:saturate(.42) contrast(1.14) brightness(.86) sepia(.22) hue-rotate(24deg)}
+#stageHero::after,#office-viewer-slot::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+ background:
+  repeating-linear-gradient(0deg,rgba(141,245,4,.045) 0 1px,transparent 1px 4px),
+  radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(3,6,4,.52) 100%),
+  linear-gradient(180deg,rgba(141,245,4,.07),transparent 22%,transparent 78%,rgba(3,6,4,.38))}
+#roomBubbles{z-index:4}
+.bubble{background:rgba(4,7,5,.96)!important;border:1px solid rgba(141,245,4,.55)!important;
+ border-radius:0!important;color:#ffffff!important;font-family:"JetBrains Mono",monospace;
+ box-shadow:0 4px 14px rgba(0,0,0,.55)}
+.bubble .nm{color:#ffffff;font-weight:700}
+.bubble .glyph{color:#8df504!important}
+.bubble .time{color:#c8d2c2!important}
+.office-telemetry{position:absolute;left:12px;top:10px;z-index:5;pointer-events:none;
+ font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;letter-spacing:.16em;
+ color:#8df504;background:rgba(4,7,5,.78);border:1px solid rgba(141,245,4,.45);
+ padding:5px 9px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+#roomStatus{background:#070908!important;border:1px solid #2a3328!important;border-top:none!important;
+ border-radius:0!important;color:#c8d2c2!important;font-family:"JetBrains Mono",monospace;font-size:12px}
+#roomStatus .stale-note{color:#7d8a78;font-size:10.5px;letter-spacing:.04em}
+.hero-actions .hint{color:#a7b0a2;font-family:"JetBrains Mono",monospace;font-size:12px}
+#btnEnterFs{background:#101410!important;border:1px solid #8df504!important;border-radius:0!important;
+ color:#e9ede4!important;font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.08em;
+ clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+#btnEnterFs:hover{color:#8df504!important;background:#141a12!important}
+#roomPortraits{background:#070908!important;border:1px solid #2a3328!important;border-radius:0!important}
+#roomPortraits .portrait{border:1px solid #2a3328!important;border-radius:0!important;color:#e9ede4}
+#roomPortraits .mini-avatar{filter:saturate(.55) contrast(1.08)}
+#roomPortraits .portrait-name{color:#ffffff}
+#roomPortraits .portrait-role{color:#a7b0a2}
+#fsOverlay{background:#070908!important}
+
+#roomCanvas canvas,#office-viewer-slot canvas,#stageFs canvas{
+ filter:saturate(.3) contrast(1.2) brightness(.8) sepia(.3) hue-rotate(28deg)!important}
+#stageHero::before,#office-viewer-slot::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+ background:linear-gradient(160deg,rgba(141,245,4,.14),rgba(7,9,8,.18) 45%,rgba(7,9,8,.42));
+ mix-blend-mode:overlay}
+#roomFollowCard{background:rgba(4,7,5,.96)!important;border:1px solid rgba(141,245,4,.55)!important;
+ border-radius:0!important;color:#fff!important;font-family:"JetBrains Mono",monospace;
+ clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+ box-shadow:0 14px 34px rgba(0,0,0,.6)}
+#roomFollowCard .follow-room,#roomFollowCard .follow-meta{color:#a7b0a2!important}
+#roomFollowCard .mini-avatar{filter:saturate(.5) contrast(1.1)}
+.office-telemetry-bottom{top:auto;bottom:10px;left:auto;right:12px;color:#c8d2c2;border-color:rgba(141,245,4,.3)}
+.viewer,#office-viewer{box-shadow:0 0 0 1px rgba(141,245,4,.25),0 30px 70px -38px rgba(141,245,4,.35)}
