@@ -1,280 +1,147 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="light">
+<html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NeuGI · Laboratorium Riset AI</title>
-<meta name="description" content="NeuGI is an AI research laboratory based in Indonesia, founded by Rangga Prayoga Hermawan.">
-<style>
-:root{
-  --bg:#eceeed; --panel:#dedfe0; --panel2:#f5f6f6; --ink:#0b0d0c; --muted:#565d5a;
-  --line:#0b0d0c; --soft:#b9bebc; --accent:#00a651; --on-accent:#ffffff; --ok:#00a651;
-  --serif:Georgia,"Times New Roman",serif; --sans:"Helvetica Neue",Arial,sans-serif;
-  --mono:"SF Mono",Consolas,"Liberation Mono",monospace;
-  --gutter:clamp(16px,3vw,32px); --head:58px; --status:36px;
-}
-html[data-theme="dark"]{
-  --bg:#070908; --panel:#101312; --panel2:#151918; --ink:#eef2f0; --muted:#9aa39f;
-  --line:#eef2f0; --soft:#2c332f; --accent:#39ff88; --on-accent:#04150a; --ok:#39ff88;
-}
-*{box-sizing:border-box}
-html,body{overflow-x:clip}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;transition:background .25s ease,color .25s ease}
-button,a{transition:background .18s ease,color .18s ease,transform .18s ease,opacity .18s ease,border-color .18s ease}
-button{font-family:var(--sans);cursor:pointer;color:var(--ink)}
-button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-a{color:inherit}
-
-/* header */
-header{height:var(--head);border-bottom:2px solid var(--line);display:flex;align-items:center;gap:18px;padding-inline:var(--gutter);position:relative;z-index:30;background:var(--bg)}
-.logo{font-family:var(--serif);font-size:27px;font-weight:700;letter-spacing:-.02em;text-decoration:none;line-height:1}
-.logo span{color:var(--accent)}
-.tag{font-size:13px;color:var(--muted);border-left:1px solid var(--soft);padding-left:18px;white-space:nowrap}
-.clock{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
-.clock b{color:var(--ink);font-weight:700}
-.toggles{display:flex;gap:6px}
-.toggles button{background:transparent;border:1px solid var(--line);border-radius:999px;min-height:32px;padding:6px 12px;font-size:12px;line-height:1}
-.toggles button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-
-/* workspace shell */
-.shell{display:grid;grid-template-columns:248px minmax(0,1fr) 308px;height:calc(100dvh - var(--head) - var(--status));transition:grid-template-columns .28s ease}
-.shell.inspector-closed{grid-template-columns:248px minmax(0,1fr) 0px}
-.rail{border-right:1px solid var(--soft);background:var(--panel);padding:20px 16px;overflow-y:auto}
-.rail h2,.inspector h2{font-size:12px;font-weight:400;color:var(--muted);margin:0 0 14px}
-.proj-btn{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-left:3px solid transparent;padding:12px 12px;margin-bottom:4px}
-.proj-btn:hover{border-color:var(--soft)}
-.proj-btn[aria-selected="true"]{background:var(--panel2);border-color:var(--soft);border-left-color:var(--accent)}
-.proj-btn .name{font-family:var(--serif);font-size:19px;line-height:1.2;display:block}
-.proj-btn .stat{font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:7px;margin-top:5px}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
-.dot.dev{background:var(--accent)}
-.rail .note{font-size:13px;color:var(--muted);border-top:1px solid var(--soft);padding-top:16px;margin-top:18px}
-.rail .note b{color:var(--ink)}
-.keys{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:14px;line-height:1.9}
-kbd{border:1px solid var(--soft);border-bottom-width:2px;padding:0 5px;border-radius:3px;font-family:var(--mono);font-size:10px}
-
-.stage{overflow-y:auto;padding:clamp(24px,4vh,44px) var(--gutter) 48px;min-width:0}
-.crumb{font-family:var(--mono);font-size:12px;color:var(--accent);margin:0 0 16px}
-h1{font-family:var(--serif);font-weight:400;font-size:clamp(34px,4.6vw,58px);line-height:1.05;letter-spacing:-.02em;margin:0 0 18px;max-width:13em;overflow-wrap:break-word}
-.lede{font-size:17px;line-height:1.62;max-width:36em;margin:0 0 26px}
-.cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:34px}
-.cta a{display:inline-flex;align-items:center;min-height:46px;text-decoration:none;font-size:15px;padding:12px 20px;border:1px solid var(--line);border-radius:999px}
-.cta a:hover{transform:translateY(-1px)}
-.cta a.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
-
-/* organism canvas */
-.canvas{border:1px solid var(--line);background:var(--panel2);position:relative;overflow:hidden}
-.canvas-head{display:flex;justify-content:space-between;gap:16px;padding:12px 16px;border-bottom:1px solid var(--soft);font-family:var(--mono);font-size:12px;color:var(--muted)}
-.canvas-head b{color:var(--ink)}
-.orbit{position:relative;height:300px;background-image:linear-gradient(var(--soft) 1px,transparent 1px),linear-gradient(90deg,var(--soft) 1px,transparent 1px);background-size:44px 44px;background-position:center;opacity:1}
-.orbit::before{content:"";position:absolute;inset:0;background:var(--panel2);opacity:.72}
-.core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:128px;height:128px;border:2px solid var(--line);border-radius:50%;background:var(--bg);display:grid;place-items:center;text-align:center;z-index:3}
-.core b{font-family:var(--serif);font-size:20px;line-height:1.1;display:block}
-.core small{font-family:var(--mono);font-size:10px;color:var(--accent)}
-.node{position:absolute;z-index:2;background:var(--bg);border:1px solid var(--line);padding:8px 12px;font-size:13px;line-height:1.3;transform:translate(-50%,-50%);white-space:nowrap}
-.node small{display:block;font-family:var(--mono);font-size:10px;color:var(--muted)}
-.node::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;background:var(--accent);transform:translate(-50%,-50%);animation:pulse 2.6s ease-in-out infinite}
-.n1{left:18%;top:24%}.n2{left:82%;top:24%}.n3{left:15%;top:78%}.n4{left:85%;top:78%}.n5{left:50%;top:12%}
-@keyframes pulse{0%,100%{opacity:.25;transform:translate(-50%,-50%) scale(.7)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}}
-.wire{position:absolute;left:50%;top:50%;height:1px;background:var(--soft);transform-origin:0 0;z-index:1}
-.w1{width:38%;transform:rotate(205deg)}.w2{width:38%;transform:rotate(-25deg)}
-.w3{width:40%;transform:rotate(145deg)}.w4{width:40%;transform:rotate(35deg)}.w5{width:34%;transform:rotate(-90deg)}
-
-/* detail + tabs */
-.detail{margin-top:34px;border-top:2px solid var(--line);padding-top:22px}
-.detail .status{font-family:var(--mono);font-size:12px;color:var(--accent)}
-.detail h2{font-family:var(--serif);font-weight:400;font-size:clamp(27px,3.4vw,40px);line-height:1.12;margin:8px 0 14px}
-.detail p{font-size:16px;line-height:1.68;max-width:42em;margin:0 0 18px}
-.detail a.ext{font-size:14px;text-underline-offset:4px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:30px 0 0;border-bottom:1px solid var(--soft);padding-bottom:12px}
-.tabs button{background:transparent;border:1px solid var(--soft);border-radius:999px;min-height:34px;padding:7px 15px;font-size:13px}
-.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tab-panel{padding:24px 0 4px;animation:rise .24s ease}
-@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.method{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,44px)}
-.method .no{font-family:var(--mono);color:var(--accent);display:block;margin-bottom:10px}
-.method h3{font-size:16px;margin:0 0 9px}
-.method p{margin:0;font-size:15px;line-height:1.62;color:var(--muted)}
-.founder-p{font-size:17px;line-height:1.68;max-width:40em;margin:0}
-
-/* inspector */
-.inspector{border-left:1px solid var(--soft);background:var(--panel);padding:20px 18px;overflow-y:auto;overflow-x:hidden;min-width:0;transition:opacity .24s ease,transform .28s ease}
-.shell.inspector-closed .inspector{opacity:0;transform:translateX(24px);pointer-events:none}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:12px 0;border-top:1px solid var(--soft);font-size:13px;line-height:1.45}
-.row span{min-width:0;color:var(--muted)}
-.row b{font-family:var(--mono);white-space:nowrap;text-align:right}
-.inspector .links{margin-top:20px;border-top:2px solid var(--line);padding-top:16px;display:grid;gap:10px;font-size:14px}
-.inspector .links a{text-underline-offset:4px}
-
-/* status bar */
-.statusbar{height:var(--status);border-top:2px solid var(--line);display:flex;align-items:center;gap:20px;padding-inline:var(--gutter);font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--bg);overflow:hidden;white-space:nowrap}
-.statusbar .live{color:var(--ok)}
-#inspector-toggle{margin-left:auto;background:transparent;border:1px solid var(--soft);border-radius:999px;min-height:26px;padding:4px 12px;font-family:var(--mono);font-size:11px;flex:none}
-#inspector-toggle:hover{border-color:var(--line)}
-
-@media (max-width:1020px){
-  .shell{grid-template-columns:210px minmax(0,1fr) 0px}
-  .inspector{position:fixed;top:var(--head);right:0;bottom:var(--status);width:min(320px,88vw);z-index:25;box-shadow:-18px 0 40px rgba(0,0,0,.18);transform:translateX(105%);opacity:0;pointer-events:none}
-  .shell.inspector-open .inspector{transform:none;opacity:1;pointer-events:auto}
-  .shell.inspector-closed .inspector{transform:translateX(105%)}
-}
-@media (max-width:760px){
-  :root{--head:104px}
-  header{flex-wrap:wrap;height:var(--head);align-content:center;row-gap:8px;padding-block:10px}
-  .clock{display:none}
-  .toggles{margin-left:auto}
-  .shell{display:block;height:calc(100dvh - var(--head) - var(--status));overflow-y:auto}
-  .rail{border-right:0;border-bottom:1px solid var(--soft);padding:14px 16px;overflow:visible}
-  .rail h2,.rail .note,.keys{display:none}
-  .rail-list{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-  .proj-btn{flex:none;width:auto;padding:9px 14px;border:1px solid var(--soft);border-radius:999px}
-  .proj-btn .name{font-family:var(--sans);font-size:14px;font-weight:700}
-  .proj-btn .stat{display:none}
-  .stage{overflow:visible;padding:26px 20px 44px}
-  h1{font-size:36px}
-  .lede{font-size:16px}
-  .orbit{height:250px}
-  .core{width:104px;height:104px}
-  .node{font-size:12px;padding:6px 9px}
-  .n1{left:20%}.n2{left:80%}.n3{left:20%}.n4{left:80%}
-  .method{grid-template-columns:minmax(0,1fr);gap:26px}
-  .statusbar{gap:14px}
-  .statusbar .hide-m{display:none}
-}
-::selection{background:var(--accent);color:var(--on-accent)}
-.stage,.rail,.inspector{scrollbar-width:thin;scrollbar-color:var(--soft) transparent}
-.proj-btn[aria-selected="true"]{box-shadow:inset 0 0 0 1px var(--soft),-3px 0 18px -6px var(--accent)}
-.canvas{box-shadow:0 0 0 1px var(--line),0 18px 44px -28px var(--accent)}
-.canvas::before,.canvas::after{content:"";position:absolute;width:18px;height:18px;z-index:4;pointer-events:none}
-.canvas::before{left:-1px;top:-1px;border-left:3px solid var(--accent);border-top:3px solid var(--accent)}
-.canvas::after{right:-1px;bottom:-1px;border-right:3px solid var(--accent);border-bottom:3px solid var(--accent)}
-.orbit{background-position:calc(50% + var(--mx,0px)) calc(50% + var(--my,0px))}
-.core{box-shadow:0 0 34px -8px var(--accent),inset 0 0 24px -18px var(--accent)}
-.node:hover{border-color:var(--accent);box-shadow:0 0 20px -8px var(--accent)}
-.statusbar .live{text-shadow:0 0 10px var(--accent)}
-.tabs button[aria-selected="true"]{box-shadow:0 0 18px -8px var(--accent)}
-.cta a.primary{box-shadow:0 10px 28px -14px var(--accent)}
-/* Emil design-engineering subset: premium micro-interactions */
-button:active,.cta a:active{transform:scale(.97);transition-duration:.12s}
-button,.cta a{transition-timing-function:cubic-bezier(.22,1,.36,1)}
-.node{animation:node-in .45s cubic-bezier(.22,1,.36,1) both}
-.n5{animation-delay:.05s}.n1{animation-delay:.12s}.n2{animation-delay:.19s}.n3{animation-delay:.26s}.n4{animation-delay:.33s}
-@keyframes node-in{from{opacity:0;transform:translate(-50%,-42%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-.core{animation:core-in .5s cubic-bezier(.22,1,.36,1) both}
-@keyframes core-in{from{opacity:0;transform:translate(-50%,-50%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-.inspector{transform-origin:right center}
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{transition:none!important;animation:none!important}
-  .node::after{opacity:.8}
-}
-</style>
-<link rel="icon" href="/favicon.ico">
+<title>NEUGI (Neu General Intelligence) · Riset AI &amp; Ekosistem Agen Otonom</title>
+<meta name="description" content="Laboratorium riset AI dan pengembang arsitektur multi-agen lokal (NeuGI) serta LLM tiga bahasa SMAR. Riset dulu, klaim belakangan.">
+<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<header>
-  <a class="logo" href="/">NeuGI<span>.</span></a>
-  <span class="tag" data-i18n="tag"></span>
-  <span class="clock"><span data-i18n="clock_label"></span> <b id="clock">--:--:--</b> WIB</span>
-  <span class="toggles">
-    <button id="lang-id" aria-pressed="true">ID</button>
-    <button id="lang-en" aria-pressed="false">EN</button>
-    <button id="theme-btn" aria-pressed="false"></button>
-  </span>
-</header>
-
-<div class="shell inspector-open" id="shell">
-  <aside class="rail" aria-label="Projects">
-    <h2 data-i18n="rail_h"></h2>
-    <div class="rail-list" id="rail-list" role="tablist"></div>
-    <p class="note" data-i18n="rail_note"></p>
-    <p class="keys"><kbd>1</kbd>–<kbd>4</kbd> <span data-i18n="key_proj"></span><br><kbd>[</kbd> <span data-i18n="key_insp"></span></p>
-  </aside>
-
-  <main class="stage" id="stage">
-    <p class="crumb" data-i18n="kicker"></p>
-    <h1 data-i18n="h1"></h1>
-    <p class="lede" data-i18n="lede"></p>
-    <div class="cta">
-      <a class="primary" href="#detail" data-i18n="cta1"></a>
-      <a href="https://github.com/neugi-lab" data-i18n="cta2"></a>
-    </div>
-
-    <div class="canvas" aria-label="MotherShip workspace">
-      <div class="canvas-head"><span><b>MotherShip</b> · <span data-i18n="canvas_h"></span></span><span data-i18n="canvas_stat"></span></div>
-      <div class="orbit" id="orbit">
-        <span class="wire w1"></span><span class="wire w2"></span><span class="wire w3"></span><span class="wire w4"></span><span class="wire w5"></span>
-        <div class="node n5"><span data-i18n="node_founder"></span><small data-i18n="node_founder_s"></small></div>
-        <div class="node n1"><span data-i18n="node_build"></span><small data-i18n="node_build_s"></small></div>
-        <div class="node n2"><span data-i18n="node_audit"></span><small data-i18n="node_audit_s"></small></div>
-        <div class="node n3"><span data-i18n="node_research"></span><small data-i18n="node_research_s"></small></div>
-        <div class="node n4"><span data-i18n="node_content"></span><small data-i18n="node_content_s"></small></div>
-        <div class="core"><div><small>NeuGI</small><b>MotherShip</b></div></div>
-      </div>
-    </div>
-
-    <section class="detail" id="detail">
-      <span class="status" id="d-status"></span>
-      <h2 id="d-name"></h2>
-      <p id="d-body"></p>
-      <a class="ext" id="d-link" href="#"></a>
-    </section>
-
-    <div class="tabs" role="tablist">
-      <button role="tab" data-tab="method" aria-selected="true" data-i18n="tab_method"></button>
-      <button role="tab" data-tab="founder" aria-selected="false" data-i18n="tab_founder"></button>
-      <button role="tab" data-tab="open" aria-selected="false" data-i18n="tab_open"></button>
-    </div>
-    <div class="tab-panel" id="panel-method">
-      <div class="method">
-        <div><span class="no">a.</span><h3 data-i18n="m1h"></h3><p data-i18n="m1"></p></div>
-        <div><span class="no">b.</span><h3 data-i18n="m2h"></h3><p data-i18n="m2"></p></div>
-        <div><span class="no">c.</span><h3 data-i18n="m3h"></h3><p data-i18n="m3"></p></div>
-      </div>
-    </div>
-    <div class="tab-panel" id="panel-founder" hidden>
-      <p class="founder-p" data-i18n="founder_p"></p>
-    </div>
-    <div class="tab-panel" id="panel-open" hidden>
-      <p class="founder-p" data-i18n="open_p"></p>
-    </div>
-  </main>
-
-  <aside class="inspector" id="inspector" aria-label="Evidence">
-    <h2 data-i18n="ledger_h"></h2>
-    <div class="row"><span data-i18n="l1"></span><b>2,067</b></div>
-    <div class="row"><span data-i18n="l2"></span><b>170</b></div>
-    <div class="row"><span data-i18n="l3"></span><b>814,539</b></div>
-    <div class="row"><span data-i18n="l4"></span><b>32.8 MB</b></div>
-    <div class="row"><span data-i18n="l5"></span><b>R143</b></div>
-    <div class="row"><span data-i18n="l6"></span><b>29 Jul 2025</b></div>
-    <div class="row"><span data-i18n="f1"></span><b>Rangga P. Hermawan</b></div>
-    <div class="row"><span data-i18n="f3"></span><b data-i18n="f3v"></b></div>
-    <div class="links">
-      <a href="/riset">Riset</a>
+<header class="masthead">
+  <div class="wrap-wide masthead-in">
+    <a class="logo-link" href="/"><img class="logo-img" src="assets/neugi-logo.jpg" alt="NEUGI" width="132" height="62"></a>
+    <span class="tagline">Laboratorium Riset AI</span>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Buka menu"><span></span><span></span><span></span></button>
+    <nav class="nav" id="main-nav" aria-label="Navigasi utama">
       <a href="/kantor">Kantor 3D</a>
-      <a href="/proyek">Proyek</a>
+      <a href="/riset">Riset</a>
       <a href="/smar">SMAR</a>
+      <a href="/proyek">Proyek</a>
       <a href="/tentang">Tentang</a>
       <a href="/arsip">Arsip</a>
-      <a href="/guestbook/">Buku tamu</a>
-      <a href="https://github.com/neugi-lab">github.com/neugi-lab</a>
-      <a href="https://huggingface.co/neugi-com/smar-zero">Hugging Face · SMAR Zero</a>
-      <a href="https://huggingface.co/neugi-com/swarai-asr">Hugging Face · SWARAI ASR</a>
-      <a href="https://digidam.neugi.com">digidam.neugi.com</a>
-      <a href="https://webiz.id">webiz.id</a>
-      <a href="mailto:rangga@neugi.com">rangga@neugi.com</a>
+      <a href="guestbook/">Buku Tamu</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap-wide hero-grid">
+      <div>
+        <span class="kicker">NEUGI · Neu General Intelligence</span>
+        <h1 class="display">Kecerdasan Otonom Generasi Baru, Sepenuhnya dalam Kendali Anda.</h1>
+        <p class="lede">Kami meriset dan membangun ekosistem agentic AI local-first, dari agen otonom hingga model multibahasa SMAR, agar kecerdasan buatan bisa berjalan di perangkat Anda tanpa bergantung pada cloud pihak ketiga.</p>
+        <p>Riset terbuka: SMAR Zero 3,46 GB yang berjalan di perangkat, SWARAI suara Bahasa Indonesia, dan kantor 3D tim riset kami.</p>
+        <p><a href="/kantor">Jelajahi Kantor 3D</a> | <a href="/riset">Baca Riset</a></p>
+      </div>
+      <div class="viewer" id="office-viewer">
+        <div class="viewer-frame">
+          <span class="chip">Kantor 3D · hanya bisa dilihat</span>
+        </div>
+        <div id="office-viewer-slot"></div>
+        <div class="viewer-fallback" data-fallback>
+          <div class="who"><span class="swatch" style="background:#A3FF00"></span><span><strong>Rangga</strong> · Owner</span></div>
+          <div class="who"><span class="swatch" style="background:#EDE9E3"></span><span><strong>Oto</strong> · CEO / Orkestrator</span></div>
+          <div class="who"><span class="swatch" style="background:#f97316"></span><span><strong>Beto</strong> · CTO</span></div>
+          <div class="who"><span class="swatch" style="background:#64748b"></span><span><strong>Deto</strong> · Support</span></div>
+          <div class="who"><span class="swatch" style="background:#f87171"></span><span><strong>Zeto</strong> · Keamanan</span></div>
+          <div class="who"><span class="swatch" style="background:#2dd4bf"></span><span><strong>Neto</strong> · Revenue</span></div>
+          <div class="who"><span class="swatch" style="background:#9a9ab0"></span><span><strong>Geto</strong> · Tutorial &amp; Riset</span></div>
+          <div class="who"><span class="swatch" style="background:#f472b6"></span><span><strong>Leto</strong> · Junior Builder</span></div>
+          <div class="who"><span class="swatch" style="background:#1e3a5f"></span><span><strong>Ceto</strong> · Sales</span></div>
+          <div class="who"><span class="swatch" style="background:#ff7f50"></span><span><strong>Seto</strong> · Housekeeping</span></div>
+          <div class="who"><span class="swatch" style="background:#16a34a"></span><span><strong>Meto</strong> · Lead Newsroom</span></div>
+          <div class="who"><span class="swatch" style="background:#a855f7"></span><span><strong>Atharia</strong> · Bounty &amp; Audit</span></div>
+          <div class="who"><span class="swatch" style="background:#ef4444"></span><span><strong>Reto</strong> · Builder</span></div>
+        </div>
+        <div class="viewer-bar">
+          <a href="/kantor">Lihat halaman kantor →</a>
+        </div>
+      </div>
     </div>
-  </aside>
-</div>
+  </section>
 
-<footer class="statusbar">
-  <span class="live">●</span><span data-i18n="status_live"></span>
-  <span class="hide-m" data-i18n="status_note"></span>
-  <button id="inspector-toggle" aria-expanded="true"></button>
+  <section class="section">
+    <div class="wrap">
+      <span class="kicker">EKOSISTEM &amp; RISET</span>
+      <h2 class="display" style="font-size: 26px; text-transform:uppercase; margin:14px 0;">Dari Riset Fundamental Menuju Infrastruktur AI Mandiri.</h2>
+      <div class="proj"><div><h3>LLM yang Sedang Kami Bangun</h3></div><div><p>SMAR dirancang untuk memahami bahasa Indonesia, Inggris, dan Arab dengan konteks lokal. Versi risetnya masih dikembangkan, sementara SMAR Zero, varian ringannya sebesar 3,46 GB, sudah bisa diunduh dan dijalankan di perangkat Anda.</p></div></div>
+      <div class="proj"><div><h3>Orkestrasi Agen untuk Riset dan Operasional</h3></div><div><p>Laboratorium Riset AI menjalankan tim agen otonom dengan pembagian peran yang jelas, dari riset harian sampai audit keamanan, di bawah prinsip local-first dan kendali penuh pengguna.</p></div></div>
+      <p><a href="/smar">Pelajari SMAR Zero</a> | <a href="/riset">Baca Riset SMAR</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <span class="kicker">JURNAL &amp; TELAAH HARIAN</span>
+      <div class="section-head">
+        <h2>Riset AI, Ditampilkan Apa Adanya.</h2>
+        <a class="more" href="/riset">Semua riset →</a>
+      </div>
+      <ul class="post-list" data-research-list data-research-limit="3">
+        <li><span class="num">122</span><span class="date">13 Des 2026</span><div><h3><a href="/riset/artikel?slug=riset-122-idroid">iDroid: iOS Jalan Native di Dalam Aplikasi Android, Tanpa Emulator</a></h3><p>10.095 bintang dalam empat hari dan GPL-3.0, tetapi firmware iOS-nya tetap milik Apple dan lisensinya hanya untuk perangkat Apple.</p></div><span class="arrow">→</span></li>
+        <li><span class="num">121</span><span class="date">13 Des 2026</span><div><h3><a href="/riset/artikel?slug=riset-121-openbot">OpenBot: Workspace AI Coworker Self-Hosted dengan Audit dan Policy Fail-Closed</a></h3><p>15.508 bintang dan MIT untuk templatenya, tetapi Intelligence di belakangnya berlisensi terpisah dan produksi Kubernetes berbayar.</p></div><span class="arrow">→</span></li>
+        <li><span class="num">120</span><span class="date">12 Des 2026</span><div><h3><a href="/riset/artikel?slug=riset-120-awesome-design-md">awesome-design-md: Design System Merek Terkenal dalam Satu File Markdown</a></h3><p>Koleksi 134 DESIGN.md dari merek terkenal dengan 139.387 bintang: salin satu file ke proyek dan agen coding langsung tahu gaya visualnya, dengan caveat merek dan akurasi yang perlu dibaca.</p></div><span class="arrow">→</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <span class="kicker">NEUGI</span>
+      <h2 class="display" style="font-size: 26px; text-transform:uppercase; margin:14px 0;">Riset dulu, klaim belakangan.</h2>
+      <p>NEUGI (Neu General Intelligence) didirikan oleh Rangga Prayoga Hermawan tahun 2025, berangkat dari keyakinan bahwa masa depan kecerdasan buatan tidak boleh dimonopoli segelintir infrastruktur tertutup. Lewat laboratorium riset kami dan pengembangan SMAR, kami membangun fondasi AI yang terbuka untuk diuji, tangguh secara teknis, dan berdaulat di tangan penggunanya. Kami masih di awal jalan: yang kami janjikan adalah riset yang bisa diperiksa, bukan klaim yang tidak bisa dibuktikan.</p>
+      <div class="callout"><p>Didirikan 2025 · Solo founder · SMAR Zero 3,46 GB · SWARAI · DigiDam · webiz.id</p></div>
+      <p><a href="/smar">Pelajari SMAR Zero</a> | <a href="mailto:rangga@neugi.com">Hubungi lewat email (rangga@neugi.com)</a></p>
+      <div class="founder">
+        <img src="assets/rangga-chibi.jpg" alt="Rangga Prayoga Hermawan, pendiri NEUGI">
+        <div>
+          <h3>Rangga Prayoga Hermawan</h3>
+          <p class="role">Founder · NEUGI</p>
+          <p>Peneliti independen di balik SMAR dan NeuGI. <a href="/tentang">Tentang →</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="display" style="font-size: 26px; text-transform:uppercase; margin:14px 0;">FAQ</h2>
+      <details class="faq-item" open><summary>Apa itu NeuGI?</summary><p>NeuGI adalah Laboratorium Riset AI yang didirikan Rangga Prayoga Hermawan pada 29 Juli 2025. Fokusnya AI lokal dan terbuka untuk Indonesia: model, framework agen, suara, riset publik, dan produk yang bisa diperiksa buktinya. Prinsipnya sederhana, riset dulu, klaim belakangan.</p></details>
+      <details class="faq-item"><summary>Apa hubungan NeuGI, SMAR, dan SWARAI?</summary><p>SMAR adalah lini model dan framework agen NeuGI. SWARAI adalah lini suaranya, model suara Bahasa Indonesia dan Inggris. Keduanya bagian dari satu ekosistem: framework yang berpikir, model yang bisa diganti, dan suara yang bisa dipilih.</p></details>
+      <details class="faq-item"><summary>Apa beda SMAR Zero dan SMAR Atom?</summary><p>SMAR Zero adalah varian ringan sebesar 3,46 GB yang sudah bisa diunduh dan dijalankan di perangkat Anda sendiri. SMAR Atom adalah otak orchestrator di dalam framework agentic edge, dengan translator dua arah Indonesia-Inggris. Kandidat Atom sudah lolos gate internal, rilis publiknya menunggu keputusan.</p></details>
+      <details class="faq-item"><summary>SWARAI sekarang sampai mana?</summary><p>Satu suara utama SWARAI sudah berjalan. Training lanjutan sedang disiapkan untuk keluarga 18 suara unik, masing-masing dengan bahan sekitar 4 jam berlisensi bersih. Suara yang belum lolos QA tidak akan dirilis hanya demi mengejar jumlah.</p></details>
+      <details class="faq-item"><summary>Apa saja yang sudah bisa dicoba publik?</summary><p>DigiDam, game khodam digital 3D, live versi R143 di <a href="https://digidam.neugi.com">digidam.neugi.com</a>. Rekap 2026, alat rekap tahun untuk kreator dan UMKM, live di <a href="https://rekap-2026.netlify.app">rekap-2026.netlify.app</a>. Riset publik sudah sampai Riset 122 di halaman <a href="/riset">Riset</a>.</p></details>
+      <details class="faq-item"><summary>Apakah kode NeuGI terbuka?</summary><p>Sebagian ya. Perkakas audit dengan bukti yang bisa diperiksa, termasuk Continuity Auditor, Squad Brain Audit, Sales History Auditor, dan Slippage Audit, terbuka di <a href="https://github.com/neugi-lab">github.com/neugi-lab</a> lengkap dengan hasil dan CI. Komponen yang belum siap dibuka tidak kami klaim terbuka.</p></details>
+      <details class="faq-item"><summary>Apakah sistem agen di Kantor 3D itu berjalan sungguhan?</summary><p>Yang ditampilkan adalah cuplikan nyata aktivitas tim riset, diperbarui berkala, bukan siaran langsung. Viewer-nya read-only, jadi pengunjung bisa melihat tanpa bisa mengubah apa pun.</p></details>
+      <details class="faq-item"><summary>Bagaimana NeuGI menjaga keamanan dan mencegah agen menyimpang?</summary><p>Lewat pemisahan tugas yang ketat antar agen, audit berkala, gerbang persetujuan untuk tindakan berisiko, dan prinsip local-first. Klaim hasil kerja harus punya bukti yang bisa diperiksa, bukan sekadar laporan agen.</p></details>
+      <details class="faq-item"><summary>Bagaimana cara berkolaborasi dengan NeuGI?</summary><p>Kami terbuka untuk kolaborasi riset dan diskusi. Hubungi founder lewat <a href="mailto:rangga@neugi.com">rangga@neugi.com</a> atau Instagram <a href="https://www.instagram.com/rangga.p.h">@rangga.p.h</a>.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap-wide footer-in">
+    <p class="footer-logos">
+      <a href="https://webiz.id"><img class="logo-webiz" src="assets/webiz-logo.webp" alt="webiz.id" width="166" height="44"></a>
+      <a href="https://neugi.com"><img class="logo-neugi" src="assets/neugi-logo.jpg" alt="NEUGI" width="90" height="60"></a>
+    </p>
+    <div class="footer-grid">
+      <span>NEUGI · Laboratorium Riset AI · Rangga Prayoga Hermawan</span>
+      <span><a href="/kantor">Kantor 3D</a> · <a href="/riset">Riset</a> · <a href="/smar">SMAR</a> · <a href="/proyek">Proyek</a> · <a href="/tentang">Tentang</a> · <a href="/arsip">Arsip</a> · <a href="guestbook/">Buku Tamu</a></span>
+      <span>Instagram <a href="https://www.instagram.com/rangga.p.h">@rangga.p.h</a> · GitHub <a href="https://github.com/atharia-agi">atharia-agi</a></span>
+    </div>
+  </div>
 </footer>
-
-<script src="assets/neugi-home.js" defer></script>
+<script src="assets/viewer.js"></script>
+<script src="assets/nav.js"></script>
+<script src="assets/research.js"></script>
 </body>
 </html>
