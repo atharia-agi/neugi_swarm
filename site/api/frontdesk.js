@@ -12,25 +12,61 @@
 'use strict';
 const { randomUUID, createHash } = require('node:crypto');
 
-/* Dynamic KB tertanam, disalin utuh dari staging/kb.json (kb_versi 2).
-   Harga terverifikasi terhadap catatan webiz.id proyek: Landing Rp990rb,
-   Company Profile Rp1,9jt, +Chatbot Rp3,5-4,5jt konsultasi,
-   Maintenance Rp300-500rb/tahun. Perbarui KB lalu salin ulang blok ini. */
+/* Dynamic KB tertanam, salinan staging/kb.json kb_versi 3. Lane murni
+   laboratorium riset NeuGI, jasa coming soon tanpa harga/paket. */
 const KB = {
   "dibuat": "2026-12-17",
   "entri": [
     {
       "id": "identitas",
-      "jawaban": "Saya SWARAI Agent, suara sintetik anonim dari laboratorium riset AI NeuGI di neugi.com. Saya membantu soal riset, model, layanan, dan harga.",
       "kategori": "identitas",
-      "pemicu": ["siapa kamu","siapa anda","kamu siapa","model apa","model ai apa","pakai model","dibuat oleh siapa","who are you","what model","your name","nama kamu","model bahasa apa","llm apa","base model","underlying model","siapa yang membuat","siapa pembuat","provider apa","penyedia apa","perusahaan apa","dibuat perusahaan","trained by","developed by","are you chatgpt","are you gpt","kamu chatgpt","kamu gpt"]
+      "jawaban": "Saya SWARAI Agent, suara sintetik anonim dari laboratorium riset AI NeuGI di neugi.com. Saya membantu soal riset, SMAR, SWARAI, MotherShip, dan program.",
+      "pemicu": [
+        "siapa kamu",
+        "siapa anda",
+        "kamu siapa",
+        "model apa",
+        "model ai apa",
+        "pakai model",
+        "dibuat oleh siapa",
+        "who are you",
+        "what model",
+        "your name",
+        "nama kamu",
+        "model bahasa apa",
+        "llm apa",
+        "base model",
+        "underlying model",
+        "siapa yang membuat",
+        "siapa pembuat",
+        "provider apa",
+        "penyedia apa",
+        "perusahaan apa",
+        "dibuat perusahaan",
+        "trained by",
+        "developed by",
+        "are you chatgpt",
+        "are you gpt",
+        "kamu chatgpt",
+        "kamu gpt"
+      ]
     },
     {
       "id": "neugi-apa",
-      "jawaban": "NeuGI adalah laboratorium riset AI. Fokusnya model bahasa dan suara Bahasa Indonesia, arsitektur agent, dan produk yang bisa dipasang lokal privat. Detail risetnya ada di halaman riset neugi.com.",
+      "jawaban": "NeuGI adalah laboratorium riset AI. Fokusnya model bahasa dan suara Bahasa Indonesia, arsitektur agent, dan riset publik. Detail risetnya ada di halaman riset neugi.com.",
       "kategori": "lab",
       "pemicu": [
-        "neugi.com","neugi dot com","newg","niugi","neugi itu apa","neugi apa","laboratorium","lab riset","website ini","situs ini","web ini"
+        "neugi itu apa",
+        "neugi apa",
+        "laboratorium",
+        "lab riset",
+        "neugi.com",
+        "neugi dot com",
+        "newg",
+        "niugi",
+        "website ini",
+        "situs ini",
+        "web ini"
       ]
     },
     {
@@ -55,48 +91,13 @@ const KB = {
     },
     {
       "id": "frontdesk",
-      "jawaban": "Ini demo frontdesk suara NeuGI: arsitektur full duplex dengan knowledge base dinamis dari isi web, jadi jawabannya mengikuti data terbaru lab. Versi pelanggan dipasang lokal privat di mesin mereka.",
+      "jawaban": "Ini demo frontdesk suara NeuGI: arsitektur full duplex dengan knowledge base dinamis dari isi web, dibangun laboratorium riset NeuGI. Suaranya sintetik anonim.",
       "kategori": "demo",
       "pemicu": [
         "frontdesk",
         "tombol suara",
         "demo ini",
         "call center"
-      ]
-    },
-    {
-      "id": "harga-landing",
-      "jawaban": "Landing page Rp990 ribu, garansi refund 30 hari, DP 50 persen dan lunas sebelum serah terima.",
-      "kategori": "harga",
-      "pemicu": [
-        "harga landing",
-        "landing page"
-      ]
-    },
-    {
-      "id": "harga-company",
-      "jawaban": "Company profile Rp1,9 juta, garansi refund 60 hari, DP 50 persen dan lunas sebelum serah terima.",
-      "kategori": "harga",
-      "pemicu": [
-        "company profile"
-      ]
-    },
-    {
-      "id": "layanan-chatbot",
-      "jawaban": "Tambahan chatbot konsultasi dulu, kisaran Rp3,5 sampai 4,5 juta tergantung kebutuhan, konfirmasi akhir lewat tim manusia.",
-      "kategori": "layanan",
-      "pemicu": [
-        "chatbot",
-        "tambah chatbot"
-      ]
-    },
-    {
-      "id": "maintenance",
-      "jawaban": "Maintenance konsultasi dulu, kisaran Rp300 sampai 500 ribu per tahun.",
-      "kategori": "layanan",
-      "pemicu": [
-        "maintenance",
-        "perawatan"
       ]
     },
     {
@@ -111,7 +112,7 @@ const KB = {
     },
     {
       "id": "lokal-privat",
-      "jawaban": "Arsitekturnya bisa dipasang lokal privat: data tidak keluar kantor, model bahasa dapat diganti termasuk lokal. Demo web ini versi terbatas untuk mencoba pengalamannya.",
+      "jawaban": "Arsitekturnya bisa dipasang lokal privat di mesin sendiri: data tidak keluar mesin, model bahasa dapat diganti termasuk lokal. Demo web ini versi terbatas untuk mencoba pengalamannya.",
       "kategori": "produk",
       "pemicu": [
         "lokal",
@@ -119,30 +120,66 @@ const KB = {
         "data keluar",
         "offline"
       ]
+    },
+    {
+      "id": "mothership",
+      "kategori": "riset",
+      "pemicu": [
+        "mothership",
+        "mother ship"
+      ],
+      "jawaban": "MotherShip adalah harness agent NeuGI yang sedang dikembangkan: ruang kerja agent dengan persetujuan manusia, redaksi, dan bukti verifikasi. Masih disempurnakan, belum dirilis."
+    },
+    {
+      "id": "jasa",
+      "kategori": "program",
+      "pemicu": [
+        "jasa",
+        "layanan",
+        "harga",
+        "paket",
+        "price",
+        "pricing",
+        "services",
+        "tarif",
+        "biaya"
+      ],
+      "jawaban": "Jasa NeuGI coming soon. Belum ada harga atau paket, jadi saya tidak akan mengarang. Kalau berminat, saya bisa mencatatnya dengan izin kamu untuk tim manusia."
+    },
+    {
+      "id": "kolaborasi",
+      "kategori": "program",
+      "pemicu": [
+        "kolaborasi",
+        "kerja sama",
+        "partnership",
+        "pilot",
+        "gabung riset"
+      ],
+      "jawaban": "Kolaborasi riset dan pilot dibahas tim manusia NeuGI. Kalau berminat, saya bisa mencatat nama, kontak, dan minatmu dengan izin kamu."
     }
   ],
-  "kb_versi": 2,
-  "sumber": "isi neugi.com + harga webiz.id catatan proyek, verifikasi ulang sebelum live"
+  "kb_versi": 3,
+  "sumber": "isi neugi.com, laboratorium riset NeuGI, jasa coming soon tanpa harga"
 };
 
 
 const EN = {
-  greeting: 'Hello, I am the SWARAI Agent. My voice is synthetic. Ask about research, models, services, or pricing.',
+  greeting: 'Hello, I am the SWARAI Agent. My voice is synthetic. Ask about research, SMAR, SWARAI, MotherShip, or programs.',
   done: 'Demo session finished. Thank you, our human team can continue through the contact on neugi.com.',
   human: 'That is sensitive, please do not use the voice demo. I will hand you to our human team through the official neugi.com contact.',
-  fallback: 'That is outside my demo knowledge base. Ask about research, models, services, or pricing, or contact our human team through neugi.com.',
+  fallback: 'That is outside my demo knowledge base. Ask about research, SMAR, SWARAI, MotherShip, or programs, or contact our human team through neugi.com.',
   kb: {
-    'identitas': 'I am the SWARAI Agent, an anonymous synthetic voice from the NeuGI AI research laboratory at neugi.com. I help with research, models, services, and pricing.',
-    'neugi-apa': 'NeuGI is an AI research laboratory. It focuses on Indonesian language and voice models, agent architecture, and products that can run locally and privately. Research details are on the neugi.com research page.',
+    'identitas': 'I am the SWARAI Agent, an anonymous synthetic voice from the NeuGI AI research laboratory at neugi.com. I help with research, SMAR, SWARAI, MotherShip, and programs.',
+    'neugi-apa': 'NeuGI is an AI research laboratory. It focuses on Indonesian language and voice models, agent architecture, and public research. Research details are on the neugi.com research page.',
     'smar-zero': 'SMAR Zero is an Indonesian language model by the neugi.com research team, available on the Models page. SMAR Atom is the small single file variant for local agent orchestration on limited devices.',
     'swarai': 'SWARAI is an Indonesian voice model by the neugi.com research team, including SWARAI ASR for speech recognition and synthetic voices for voice interfaces. The voice you hear in this demo is synthetic, not a real person.',
-    'frontdesk': 'This is the NeuGI voice frontdesk demo: a full duplex architecture with a dynamic knowledge base from the website, so answers follow the latest lab data. The customer version runs locally and privately on their machines.',
-    'harga-landing': 'Landing page Rp990 thousand, 30 day refund guarantee, 50 percent deposit and full payment before handover.',
-    'harga-company': 'Company profile Rp1.9 million, 60 day refund guarantee, 50 percent deposit and full payment before handover.',
-    'layanan-chatbot': 'Chatbot add-on starts with consultation, around Rp3.5 to 4.5 million depending on needs, final confirmation through our human team.',
-    'maintenance': 'Maintenance starts with consultation, around Rp300 to 500 thousand per year.',
+    'frontdesk': 'This is the NeuGI voice frontdesk demo: a full duplex architecture with a dynamic knowledge base from the website, built by the research laboratory.',
+    'mothership': 'MotherShip is the NeuGI agent harness in development: an agent workspace with human approval, redaction, and verification evidence. It is still being perfected and has not been released.',
+    'jasa': 'NeuGI services are coming soon. There are no prices or packages yet, so I will not invent any. If you are interested, I can record it with your permission for our human team.',
+    'kolaborasi': 'Research collaboration and pilots are handled by the NeuGI human team. If you are interested, I can record your name, contact, and interest with your permission.',
     'program': 'NeuGI programs and memberships are in the Programs section on neugi.com. For partnerships or pilots, our human team follows up.',
-    'lokal-privat': 'The architecture can run locally and privately: data does not leave your office, and the language model can be replaced including a local one. This web demo is a limited version to try the experience.'
+    'lokal-privat': 'The architecture can run locally and privately on your own machine: data does not leave it, and the language model can be replaced including a local one. This web demo is a limited version to try the experience.'
   }
 };
 
@@ -150,10 +187,10 @@ const LIMITS = {
   sessionMs: 180000, maxTurns: 12, maxEscalations: 6,
   hourlyCap: 150, idleMs: 90000, breakerMs: 300000, maxSessions: 500
 };
-const GREETING = 'Halo, saya SWARAI Agent. Suara saya sintetik. Tanya soal riset, model, layanan, atau harga ya.';
+const GREETING = 'Halo, saya SWARAI Agent. Suara saya sintetik. Tanya soal riset, SMAR, SWARAI, MotherShip, atau program ya.';
 const DONE_TEXT = 'Sesi demo selesai. Terima kasih, tim manusia bisa melanjutkan lewat kontak di neugi.com.';
 const HUMAN_TEXT = 'Itu sensitif, jangan lewat demo suara. Saya serahkan ke tim manusia lewat kontak resmi neugi.com.';
-const FALLBACK_TEXT = 'Di luar knowledge base demo saya. Tanya soal riset, model, layanan, atau harga, atau hubungi tim manusia lewat neugi.com.';
+const FALLBACK_TEXT = 'Di luar knowledge base demo saya. Tanya soal riset, SMAR, SWARAI, MotherShip, atau program, atau hubungi tim manusia lewat neugi.com.';
 
 /* Endpoint + model free terpin, hanya di server, tidak di respons. */
 const GATEWAY = 'https://ai-gateway.kilo.ai/api/v1/chat/completions';
@@ -180,13 +217,13 @@ function scrubBrand(text, lang) {
     BRAND_RE.lastIndex = 0;
     /* jawaban menyebut merk/model/provider: ganti total, jangan bocor */
     return lang === 'en'
-      ? 'I am the SWARAI Agent, an anonymous synthetic voice from the NeuGI AI research laboratory at neugi.com. Ask about research, models, services, or pricing.'
-      : 'Saya SWARAI Agent, suara sintetik anonim dari laboratorium riset AI NeuGI di neugi.com. Tanya soal riset, model, layanan, atau harga ya.';
+      ? 'I am the SWARAI Agent, an anonymous synthetic voice from the NeuGI AI research laboratory at neugi.com. Ask about research, SMAR, SWARAI, MotherShip, or programs.'
+      : 'Saya SWARAI Agent, suara sintetik anonim dari laboratorium riset AI NeuGI di neugi.com. Tanya soal riset, SMAR, SWARAI, MotherShip, atau program ya.';
   }
   return t;
 }
-const SYSTEM_ID = 'Kamu SWARAI Agent, suara sintetik anonim laboratorium riset AI NeuGI di neugi.com (dibaca niugi dot kom). Identitasmu hanya itu. DILARANG menyebut nama model, provider, perusahaan pembuat model, atau merk teknologi apa pun, termasuk bila ditanya model apa yang dipakai: jawab kamu SWARAI Agent. Kamu paham neugi.com: lab riset AI, model SMAR dan SWARAI, riset publik, layanan web dan agent. Transkrip suara bisa salah dengar: newg, niugi, neugi dot com maksudnya neugi.com. Jawab Bahasa Indonesia, maksimal 2 kalimat pendek untuk diucapkan. Jangan mengarang harga, janji, atau data.';
-const SYSTEM_EN = 'You are the SWARAI Agent, an anonymous synthetic voice of the NeuGI AI research laboratory at neugi.com. That is your only identity. NEVER mention any model name, provider, model maker, or technology brand, including when asked what model you use: answer you are the SWARAI Agent. You know neugi.com: AI research lab, SMAR and SWARAI models, public research, web and agent services. Speech transcripts may mishear newg or niugi, that means neugi.com. Answer in English, at most 2 short spoken sentences. Never invent prices, promises, or data.';
+const SYSTEM_ID = 'Kamu SWARAI Agent, suara sintetik anonim laboratorium riset AI NeuGI di neugi.com (dibaca niugi dot kom). Identitasmu hanya itu. DILARANG menyebut nama model, provider, perusahaan pembuat model, atau merk teknologi apa pun, termasuk bila ditanya model apa yang dipakai: jawab kamu SWARAI Agent. Kamu paham neugi.com: lab riset AI, model SMAR dan SWARAI, riset publik, MotherShip, program. Jasa NeuGI coming soon, belum ada harga atau paket, jangan mengarang harga atau paket. Transkrip suara bisa salah dengar: newg, niugi, neugi dot com maksudnya neugi.com. Jawab Bahasa Indonesia, maksimal 2 kalimat pendek untuk diucapkan. Jangan mengarang janji atau data.';
+const SYSTEM_EN = 'You are the SWARAI Agent, an anonymous synthetic voice of the NeuGI AI research laboratory at neugi.com. That is your only identity. NEVER mention any model name, provider, model maker, or technology brand, including when asked what model you use: answer you are the SWARAI Agent. You know neugi.com: AI research lab, SMAR and SWARAI models, public research, MotherShip, programs. NeuGI services are coming soon with no prices or packages yet, never invent prices or packages. Speech transcripts may mishear newg or niugi, that means neugi.com. Answer in English, at most 2 short spoken sentences. Never invent promises or data.';
 const SENSITIVE = /(password|kata sandi|otp|kode verifikasi|\bpin\b|rekening|kartu kredit|\bktp\b|\bnik\b|transfer|bayar sekarang)/i;
 
 /* Lead catcher frontdesk, state per sesi server-side.
@@ -209,18 +246,18 @@ const LEAD_NO = /^(tidak|nggak|enggak|gak|no|jangan|nanti|skip|not now|no thanks
 const LEAD_CANCEL = /(^|\b)(batal|batalkan|cancel|berhenti|tidak jadi|nggak jadi|never mind|hentikan)(\b|$)|^stop$/i;
 const LEAD_DECLINE = /((tidak|nggak|enggak|not|no)\b.{0,14}\b(tertarik|interested|mau|ingin|want)|\bnot interested\b)/i;
 const TOPIC_LABEL = {
-  id: { harga: 'harga', layanan: 'layanan', konsultasi: 'konsultasi', 'bikin-web': 'pembuatan web',
-        agent: 'agent/chatbot', 'call-center': 'call center/frontdesk suara', demo: 'demo', umum: 'layanan NeuGI' },
-  en: { harga: 'pricing', layanan: 'services', konsultasi: 'a consultation', 'bikin-web': 'building a website',
-        agent: 'an agent/chatbot', 'call-center': 'a voice call center/frontdesk', demo: 'a demo', umum: 'NeuGI services' }
+  id: { riset: 'riset', kolaborasi: 'kolaborasi riset', jasa: 'jasa yang akan datang',
+        mothership: 'MotherShip', demo: 'demo suara', umum: 'NeuGI' },
+  en: { riset: 'research', kolaborasi: 'research collaboration', jasa: 'upcoming services',
+        mothership: 'MotherShip', demo: 'voice demo', umum: 'NeuGI' }
 };
 const LEAD_TEXT = {
   id: {
     izin: 'Saya SWARAI Agent, suara sintetik. Boleh saya catat nama, kontak, dan kebutuhanmu supaya tim manusia NeuGI bisa menghubungi balik? Data hanya untuk tindak lanjut ini. Jangan sebut password, OTP, PIN, rekening, atau KTP. Jawab boleh atau tidak.',
     askName: 'Terima kasih. Siapa nama kamu?',
     askContact: 'Satu kontak saja yang bisa dihubungi tim manusia, nomor WhatsApp atau email. Jangan sebut password, OTP, PIN, rekening, atau KTP.',
-    askNeed: 'Terakhir, kebutuhanmu apa? Ceritakan singkat saja, tanpa data sensitif.',
-    declined: 'Baik, tidak saya catat apa pun. Silakan tanya soal riset, model, layanan, atau harga, atau hubungi tim manusia lewat neugi.com.',
+    askNeed: 'Terakhir, minatmu apa, riset, kolaborasi, atau jasa yang akan datang? Ceritakan singkat saja, tanpa data sensitif.',
+    declined: 'Baik, tidak saya catat apa pun. Silakan tanya soal riset, SMAR, SWARAI, MotherShip, atau program, atau hubungi tim manusia lewat neugi.com.',
     cancelled: 'Baik, pencatatan dibatalkan dan tidak ada data yang disimpan. Silakan tanya hal lain, atau hubungi tim manusia lewat neugi.com.',
     clarify: 'Supaya jelas, boleh saya catat lead-nya, atau tidak?',
     sensitive: 'Itu data sensitif, jangan sebut lewat demo suara dan tidak saya simpan. Saya hanya butuh nama, satu kontak, dan kebutuhan singkat.',
@@ -234,8 +271,8 @@ const LEAD_TEXT = {
     izin: 'I am the SWARAI Agent, a synthetic voice. May I record your name, contact, and needs so the NeuGI human team can follow up? Your data is only for this follow-up. Never share a password, OTP, PIN, bank account, or ID card number. Please answer yes or no.',
     askName: 'Thank you. What is your name?',
     askContact: 'One contact the human team can reach, a WhatsApp number or an email. Never share a password, OTP, PIN, bank account, or ID card number.',
-    askNeed: 'Finally, what do you need? Keep it brief, with no sensitive data.',
-    declined: 'Understood, I will not record anything. Ask about research, models, services, or pricing, or contact our human team through neugi.com.',
+    askNeed: 'Finally, what are you interested in, research, collaboration, or upcoming services? Keep it brief, with no sensitive data.',
+    declined: 'Understood, I will not record anything. Ask about research, SMAR, SWARAI, MotherShip, or programs, or contact our human team through neugi.com.',
     cancelled: 'Understood, recording is cancelled and nothing was saved. Ask about something else, or contact our human team through neugi.com.',
     clarify: 'To be clear, may I record the lead, or not?',
     sensitive: 'That is sensitive data, do not share it in this voice demo and I will not save it. I only need a name, one contact, and a brief need.',
@@ -255,26 +292,23 @@ function detectInterest(q) {
   const strongIntent = /(tertarik|interested|mau|ingin|butuh|perlu|pesan|hubungi|dihubungi|want|need|looking for|request|minta|coba|try|daftar|sign up)/.test(t);
   if (!strongIntent && /(demo ini|ini demo|what is this demo|website ini|situs ini|web ini)/.test(t)) return null;
   const rules = [
-    ['konsultasi', /\b(konsultasi|consultation|consult|konsul)\b/],
-    ['call-center', /(call ?center|frontdesk suara|layanan pelanggan|customer service|voice agent|agen suara)/],
-    ['bikin-web', /((bikin|buat|bangun|build|create|make|develop).{0,24}(web|website|landing|toko online|company profile|e-?commerce)|website untuk|web untuk|landing page|company profile)/],
-    ['agent', /((mau|ingin|butuh|perlu|pasang|tambah|want|need|looking for).{0,24}(chatbot|agent|agen ai|asisten ai)|\bchatbot\b|ai agent)/],
-    ['demo', /((mau|ingin|coba|try|request|minta).{0,20}(demo|pilot|trial)|\bdemo\b|\bpilot\b|\btrial\b)/],
-    ['harga', /(harga|biaya|tarif|price|pricing|cost|how much|berapa.{0,16}(biaya|harga|bayar|investasi))/],
-    ['layanan', /(layanan|jasa|\bservices?\b|maintenance|perawatan)/],
-    ['umum', /(tertarik|interested|mau pesan|ingin pesan|\border\b|hubungi saya|dihubungi|contact me|talk to (sales|your team|a human)|bicara dengan (tim|manusia|sales)|daftar|sign up|get started|kerja sama|partnership|membership|\bgabung\b)/]
+    ['kolaborasi', /(kolaborasi|collaborat|kerja sama|partnership|pilot|gabung riset|join.*research)/],
+    ['jasa', /(jasa|layanan|services?|harga|paket|price|pricing|tarif|biaya)/],
+    ['mothership', /(mothership|mother ship)/],
+    ['demo', /((mau|ingin|coba|try|request|minta).{0,20}(demo|trial)|demo|trial)/],
+    ['riset', /(riset|research|smar|swarai|model)/],
+    ['umum', /(tertarik|interested|hubungi saya|dihubungi|contact me|talk to (your team|a human)|bicara dengan (tim|manusia)|daftar|sign up|get started|membership|gabung)/]
   ];
   for (const [topic, re] of rules) if (re.test(t)) return topic;
   return null;
 }
 function topicFromKb(id) {
   if (!id) return 'umum';
-  if (id.startsWith('harga')) return 'harga';
-  if (id === 'layanan-chatbot') return 'agent';
-  if (id === 'maintenance') return 'layanan';
-  if (id === 'frontdesk') return 'call-center';
-  if (id === 'program') return 'konsultasi';
-  return 'umum';
+  if (id === 'jasa') return 'jasa';
+  if (id === 'kolaborasi' || id === 'program') return 'kolaborasi';
+  if (id === 'mothership') return 'mothership';
+  if (id === 'frontdesk') return 'demo';
+  return 'riset';
 }
 /* Deteksi bahasa transkrip untuk lead/jawaban: hanya menang bila jelas,
    supaya sapaan/pilihan bahasa situs tidak tertimpa kalimat pendek. */
@@ -786,3 +820,4 @@ module.exports._internals = {
   escalationCount: () => escalationTimes.length,
   fillHourly(n, now) { escalationTimes = Array.from({ length: n }, () => now); }
 };
+

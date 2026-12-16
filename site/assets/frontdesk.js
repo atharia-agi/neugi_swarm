@@ -1,20 +1,23 @@
-/* Frontdesk suara NeuGI, widget standalone.
-   Pasang: <script src="/assets/frontdesk.js" defer></script>
-   Satu klik tombol floating langsung ON: popup terbuka, izin mikrofon
-   browser adalah satu-satunya gerbang, lalu langsung dengar/ngobrol.
-   Tanpa composer teks. Idle 40 detik tanpa suara/aktivitas: sesi mati
-   otomatis, mikrofon dilepas, popup menampilkan status berakhir.
-   Batas sesi 3 menit / 12 giliran. Satu sesi aktif per pengunjung.
-   ASR browser id-ID. Audio file SWARAI Nano 15F prerekam untuk sapaan/jawaban KB/prompt lead diputar
-   elemen audio yang di-unlock sinkron gesture klik; eskalasi dinamis
-   fallback TTS browser. Lead catcher: minat dan semua giliran alur lead
-   (izin/nama/kontak/kebutuhan) SELALU lewat server, tidak dijawab KB lokal
-   instan, supaya tawaran izin tidak tertelan. History memakai
-   historyText/historyRedact respons server; kontak utuh tidak tampil. */
+/* Frontdesk suara NeuGI, widget standalone. Mekanisme real:
+   mikrofon -> PCM16 16k streaming WebSocket ke orkestrasi Predator ->
+   VAD + ASR server (partial/final) -> dynamic KB/router 50-50 ->
+   eskalasi streaming kalimat pertama -> TTS SWARAI Nano persisten per
+   kalimat -> audio balik antre diputar. Barge-in deteksi suara otomatis
+   (echo cancellation + VAD klien): bicara saat agent bicara langsung
+   memotong. TANPA ASR browser, TANPA TTS browser.
+   Lane murni laboratorium riset NeuGI: riset, SMAR, SWARAI, MotherShip,
+   program. Jasa NeuGI coming soon, belum ada harga/paket. Lead catcher
+   minat riset/kolaborasi/jasa hanya dengan izin eksplisit.
+   Fallback jujur bila orkestrasi mati: audio prerekam SWARAI koneksi
+   terganggu + coba sambung ulang, tidak pura-pura dengar/bicara.
+   Satu klik langsung ON, izin mikrofon satu-satunya gerbang. Tanpa
+   composer teks. Idle 40 detik, sesi 3 menit/12 giliran, popup mobile
+   ringkas. Pasang: <script src="/assets/frontdesk.js" defer></script> */
 (function (global) {
   'use strict';
 
   var LIMITS = { idleMs: 40000, sessionMs: 180000, maxTurns: 12 };
+  var ORCH_WS = 'wss://agent.neugi.com/ws';
 
   /* ---- logika murni, dites di Node ---- */
   function shouldExpireIdle(lastActivity, now, idleMs) {
@@ -36,52 +39,18 @@
   }
   function detectLang(text, fallback) {
     var t = ' ' + String(text || '').toLowerCase().replace(/[^a-z\s]/g, ' ') + ' ';
-    var idWords = [' saya ',' kamu ',' apa ',' berapa ',' harga ',' tolong ',' mau ',' bisa ',' tidak ',' yang ',' dan ',' untuk ',' dengan ',' ini ',' itu ',' halo ',' terima ',' kasih ',' layanan ',' riset ',' model ',' siapa ',' bagaimana ',' kapan ',' dimana ',' apakah ',' ingin ',' butuh ',' jelaskan '];
-    var enWords = [' i ',' you ',' what ',' how ',' much ',' price ',' please ',' want ',' can ',' the ',' and ',' for ',' with ',' this ',' that ',' hello ',' thank ',' service ',' services ',' research ',' model ',' who ',' when ',' where ',' is ',' are ',' tell ',' explain ',' about ',' your '];
+    var idWords = [' saya ',' kamu ',' apa ',' tolong ',' mau ',' bisa ',' tidak ',' yang ',' dan ',' untuk ',' dengan ',' ini ',' itu ',' halo ',' terima ',' kasih ',' riset ',' siapa ',' bagaimana ',' kapan ',' apakah ',' ingin ',' butuh ',' jelaskan ',' program '];
+    var enWords = [' i ',' you ',' what ',' how ',' please ',' want ',' can ',' the ',' and ',' for ',' with ',' this ',' that ',' hello ',' thank ',' research ',' who ',' when ',' is ',' are ',' tell ',' explain ',' about ',' your ',' program '];
     var id = 0, en = 0, i;
     for (i = 0; i < idWords.length; i++) if (t.indexOf(idWords[i]) >= 0) id++;
     for (i = 0; i < enWords.length; i++) if (t.indexOf(enWords[i]) >= 0) en++;
     if (id === en) return fallback || 'id';
     return id > en ? 'id' : 'en';
   }
-  /* ---- lead catcher: cermin deteksi server (api/frontdesk.js) ---- */
-  var LEAD_DECLINE = /((tidak|nggak|enggak|not|no)\b.{0,14}\b(tertarik|interested|mau|ingin|want)|\bnot interested\b)/i;
-  var LEAD_CANCEL = /(^|\b)(batal|batalkan|cancel|berhenti|tidak jadi|nggak jadi|never mind|hentikan)(\b|$)|^stop$/i;
+  /* minat riset/kolaborasi/jasa coming soon, bukan jualan lane lain */
+  var INTEREST_RE = /(tertarik|interested|kolaborasi|collaborat|kerja sama|partnership|pilot|jasa|layanan|services|hubungi saya|dihubungi|contact me|konsultasi riset|research consultation|gabung|join)/i;
+  function detectInterest(q) { return INTEREST_RE.test(String(q || '')) ? 'minat' : null; }
   var SENSITIVE_RE = /(password|kata sandi|\botp\b|kode verifikasi|\bpin\b|rekening|kartu kredit|credit card|\bktp\b|\bnik\b|nomor kartu|bank account)/i;
-  var CONTACT_RE = /([\w.+-]+@[\w-]+(\.[\w-]+)+|(\+?62|0)8[\d\s.-]{7,14}|\b\d{4}[\s-]\d{4}[\s-]\d{4}[\s-]\d{4}\b|\b\d{13,19}\b)/;
-  function detectInterest(q) {
-    var t = String(q || '').toLowerCase();
-    if (LEAD_DECLINE.test(t) || LEAD_CANCEL.test(t)) return null;
-    var strongIntent = /(tertarik|interested|mau|ingin|butuh|perlu|pesan|hubungi|dihubungi|want|need|looking for|request|minta|coba|try|daftar|sign up)/.test(t);
-    if (!strongIntent && /(demo ini|ini demo|what is this demo|website ini|situs ini|web ini)/.test(t)) return null;
-    var rules = [
-      ['konsultasi', /\b(konsultasi|consultation|consult|konsul)\b/],
-      ['call-center', /(call ?center|frontdesk suara|layanan pelanggan|customer service|voice agent|agen suara)/],
-      ['bikin-web', /((bikin|buat|bangun|build|create|make|develop).{0,24}(web|website|landing|toko online|company profile|e-?commerce)|website untuk|web untuk|landing page|company profile)/],
-      ['agent', /((mau|ingin|butuh|perlu|pasang|tambah|want|need|looking for).{0,24}(chatbot|agent|agen ai|asisten ai)|\bchatbot\b|ai agent)/],
-      ['demo', /((mau|ingin|coba|try|request|minta).{0,20}(demo|pilot|trial)|\bdemo\b|\bpilot\b|\btrial\b)/],
-      ['harga', /(harga|biaya|tarif|price|pricing|cost|how much|berapa.{0,16}(biaya|harga|bayar|investasi))/],
-      ['layanan', /(layanan|jasa|\bservices?\b|maintenance|perawatan)/],
-      ['umum', /(tertarik|interested|mau pesan|ingin pesan|\border\b|hubungi saya|dihubungi|contact me|talk to (sales|your team|a human)|bicara dengan (tim|manusia|sales)|daftar|sign up|get started|kerja sama|partnership|membership|\bgabung\b)/]
-    ];
-    for (var i = 0; i < rules.length; i++) if (rules[i][1].test(t)) return rules[i][0];
-    return null;
-  }
-  var LEAD_ACTIVE = { izin: 1, nama: 1, kontak: 1, kebutuhan: 1 };
-  /* Giliran yang wajib lewat server dan tidak boleh dijawab KB lokal
-     instan: sedang di alur lead, ada minat (tawaran izin server),
-     tolak/batal, sensitif, atau mirip kontak. Info murni tetap lokal. */
-  function needsServer(q, leadStage) {
-    if (leadStage && LEAD_ACTIVE[leadStage]) return true;
-    if (detectInterest(q)) return true;
-    if (LEAD_DECLINE.test(q) || LEAD_CANCEL.test(q)) return true;
-    if (SENSITIVE_RE.test(q) || CONTACT_RE.test(q)) return true;
-    return false;
-  }
-  /* Redaksi tampilan klien. Giliran pengguna: kata sensitif menyembunyikan
-     seluruh transkrip (cermin historyText server). Teks agen: hanya pola
-     kontak yang diredaksi, karena prompt izin/ringkasan sah menyebut
-     larangan password/OTP dan kontaknya sudah tersamar dari server. */
   function redactClient(text, lang, hideSensitive) {
     var t = String(text || '');
     if (hideSensitive && SENSITIVE_RE.test(t))
@@ -92,45 +61,53 @@
       .replace(/(\+?62|0)8\d{7,12}/g, '[telepon]')
       .replace(/\b\d{13,19}\b/g, '[nomor]');
   }
-  /* History pengguna final: historyText server menang bila ada
-     (historyRedact), selain itu redaksi klien. Kontak utuh tidak tampil. */
-  function historyTextFor(q, resp, lang) {
-    if (resp && typeof resp.historyText === 'string' && resp.historyText)
-      return resp.historyText;
-    return redactClient(q, lang, true);
+  /* VAD klien untuk barge-in: RMS frame + ambang adaptif dari noise floor.
+     Bicara nyata harus bertahan sustainMs supaya gema agent tidak memotong. */
+  function frameRms(samples) {
+    var sum = 0;
+    for (var i = 0; i < samples.length; i++) sum += samples[i] * samples[i];
+    return samples.length ? Math.sqrt(sum / samples.length) : 0;
   }
-  /* Audio cache prompt lead dari teks statis respons server. Teks dinamis
-     (ringkasan, klarifikasi, invalid, peringatan sensitif) mengembalikan
-     null: fallback TTS browser + caption/history tetap tampil. Awalan
-     dinamis (nama/kontak tersamar/ack topik) tidak ikut audio, caption
-     menampilkan teks utuh. Izin sesudah jawaban KB: audio KB lalu izin. */
-  function leadAudioNames(resp, lang) {
-    if (!resp || !resp.lead || !resp.text) return null;
-    var pre = lang === 'en' ? 'en-' : '';
-    var t = String(resp.text);
-    if (/^(Itu data sensitif|That is sensitive)/i.test(t)) return null;
-    if (/Boleh saya catat nama|May I record your name/i.test(t)) {
-      var names = [];
-      if (resp.kb) names.push(pre + 'kb-' + resp.kb);
-      names.push(pre + 'lead-izin');
-      return names;
+  function createBargeIn(opts) {
+    var sustainMs = (opts && opts.sustainMs) || 250;
+    var noise = 0.004, loudMs = 0;
+    return {
+      feed: function (rms, durMs, agentSpeaking) {
+        if (!agentSpeaking) {
+          noise = Math.min(0.05, noise * 0.95 + rms * 0.05);
+          loudMs = 0;
+          return false;
+        }
+        var threshold = Math.max(0.055, noise * 6);
+        if (rms > threshold) { loudMs += durMs; } else { loudMs = 0; }
+        if (loudMs >= sustainMs) { loudMs = 0; return true; }
+        return false;
+      },
+      noiseFloor: function () { return noise; }
+    };
+  }
+  /* downsample Float32 rate apa pun -> PCM16 16k mono */
+  function downsampleToPcm16(samples, inputRate) {
+    var ratio = inputRate / 16000;
+    var outLen = Math.floor(samples.length / ratio);
+    var out = new Int16Array(outLen);
+    for (var i = 0; i < outLen; i++) {
+      var start = Math.floor(i * ratio), end = Math.min(samples.length, Math.floor((i + 1) * ratio));
+      var sum = 0, n = 0;
+      for (var j = start; j < end; j++) { sum += samples[j]; n++; }
+      var v = n ? sum / n : 0;
+      out[i] = Math.max(-32768, Math.min(32767, Math.round(v * 32767)));
     }
-    if (/Siapa nama kamu|What is your name/i.test(t)) return [pre + 'lead-nama'];
-    if (/nomor WhatsApp atau email|WhatsApp number or an email/i.test(t)) return [pre + 'lead-kontak'];
-    if (/kebutuhanmu apa|what do you need/i.test(t)) return [pre + 'lead-kebutuhan'];
-    if (/tidak saya catat apa pun|will not record anything/i.test(t)) return [pre + 'lead-tolak'];
-    if (/pencatatan dibatalkan|recording is cancelled/i.test(t)) return [pre + 'lead-batal'];
-    return null;
+    return out;
   }
-  var pure = { LIMITS: LIMITS, detectLang: detectLang, shouldExpireIdle: shouldExpireIdle,
-               sessionCapReached: sessionCapReached, createIdleGuard: createIdleGuard,
-               detectInterest: detectInterest, needsServer: needsServer,
-               redactClient: redactClient, historyTextFor: historyTextFor,
-               leadAudioNames: leadAudioNames, LEAD_ACTIVE: LEAD_ACTIVE };
+  var pure = { LIMITS: LIMITS, ORCH_WS: ORCH_WS, detectLang: detectLang,
+               shouldExpireIdle: shouldExpireIdle, sessionCapReached: sessionCapReached,
+               createIdleGuard: createIdleGuard, detectInterest: detectInterest,
+               redactClient: redactClient, frameRms: frameRms,
+               createBargeIn: createBargeIn, downsampleToPcm16: downsampleToPcm16 };
   if (typeof module !== 'undefined' && module.exports) { module.exports = pure; }
   if (typeof document === 'undefined') return;
 
-  /* ---- widget browser ---- */
   var CSS = [
     ':root{--fd-bg:#101210;--fd-panel:#141614;--fd-panel2:#1b1e1b;--fd-line:#2a2f2a;',
     '--fd-text:#eef2ee;--fd-muted:#9aa79b;--fd-accent:#8df504;--fd-on-accent:#101503;',
@@ -203,7 +180,7 @@
   }
 
   function init() {
-    if (document.getElementById('fd-fab')) return; /* satu widget saja */
+    if (document.getElementById('fd-fab')) return;
     var style = document.createElement('style'); style.textContent = CSS;
     document.head.appendChild(style);
 
@@ -227,9 +204,7 @@
       '<div class="fd-row"><button id="fd-retry" type="button" hidden>Coba lagi</button>' +
       '<button id="fd-cut" type="button" disabled>Potong</button>' +
       '<button id="fd-end" type="button">Akhiri sesi</button></div>' +
-      '<p class="fd-disclaimer">Suara sintetik anonim, bukan orang asli, ' +
-      'suara sintetik lokal NeuGI untuk sapaan dan jawaban basis pengetahuan. Percakapan demo dapat dicatat. Jangan sebut data sensitif. Nama dan kontak hanya dicatat sesudah izin kamu, untuk tindak lanjut tim manusia. Idle 40 detik sesi berakhir.</p>';
-
+      '<p class="fd-disclaimer"></p>';
     document.body.appendChild(fab);
     document.body.appendChild(panel);
 
@@ -241,32 +216,29 @@
     var retryBtn = panel.querySelector('#fd-retry');
     var fabLabel = fab.querySelector('span');
 
-    
-    /* Adaptif bahasa situs ID/EN: kunci neugi-ship-lang + html lang.
-       Caption Talk With Agent tetap. Ganti bahasa UI ikut berubah. */
     var STR = {
       id: { sub: 'Suara sintetik anonim · sesi demo 3 menit', ready: 'Siap ngobrol',
-        speaking: 'SWARAI Agent bicara', listening: 'Mendengarkan, silakan bicara',
-        thinking: 'SWARAI Agent berpikir', ask: 'Tanya soal riset, model, layanan, atau harga.',
+        speaking: 'SWARAI Agent bicara, potong saja kalau mau bicara',
+        listening: 'Mendengarkan, silakan bicara', thinking: 'SWARAI Agent berpikir',
+        connecting: 'Menyambung ke orkestrasi NeuGI',
+        ask: 'Tanya soal riset, SMAR, SWARAI, MotherShip, atau program.',
         you: 'Kamu', end: 'Akhiri sesi', close: 'Tutup', cut: 'Potong', retry: 'Coba lagi',
-        greet: 'Halo, saya SWARAI Agent. Suara saya sintetik. Tanya soal riset, model, layanan, atau harga ya.',
-        greetAudio: 'sapa', conn: 'Koneksi demo terganggu. Coba tanya lagi ya.', connAudio: 'koneksi',
-        hearFail: 'Maaf, saya belum bisa mendengar di browser ini. Coba muat ulang halaman, atau pakai browser lain ya.',
-        hearFailAudio: 'dengar-gagal', ended: 'Sesi berakhir',
+        conn: 'Orkestrasi suara tidak terjangkau. Mencoba menyambung ulang, sesi tidak pura-pura jalan.',
+        connAudio: 'koneksi', ended: 'Sesi berakhir',
         again: 'Tekan tombol Talk With Agent untuk mulai sesi baru.',
-        disclaimer: 'Suara sintetik anonim, bukan orang asli, suara sintetik lokal NeuGI untuk sapaan dan jawaban basis pengetahuan. Percakapan demo dapat dicatat. Jangan sebut data sensitif. Nama dan kontak hanya dicatat sesudah izin kamu, untuk tindak lanjut tim manusia. Idle 40 detik sesi berakhir.',
-        recLang: 'id-ID', ttsLang: 'id-ID' },
+        micWait: 'Meminta izin mikrofon', micHint: 'Izinkan mikrofon, sesudah itu langsung ngobrol.',
+        disclaimer: 'Suara sintetik anonim, bukan orang asli. Suara diproses server orkestrasi NeuGI, percakapan demo dapat dicatat. Jangan sebut data sensitif. Nama dan kontak hanya dicatat sesudah izin kamu, untuk minat riset, kolaborasi, atau jasa yang akan datang. Idle 40 detik sesi berakhir.' },
       en: { sub: 'Anonymous synthetic voice · 3 minute demo session', ready: 'Ready to talk',
-        speaking: 'SWARAI Agent is speaking', listening: 'Listening, please speak',
-        thinking: 'SWARAI Agent is thinking', ask: 'Ask about research, models, services, or pricing.',
+        speaking: 'SWARAI Agent is speaking, just talk to interrupt',
+        listening: 'Listening, please speak', thinking: 'SWARAI Agent is thinking',
+        connecting: 'Connecting to the NeuGI orchestration',
+        ask: 'Ask about research, SMAR, SWARAI, MotherShip, or programs.',
         you: 'You', end: 'End session', close: 'Close', cut: 'Interrupt', retry: 'Try again',
-        greet: 'Hello, I am the SWARAI Agent. My voice is synthetic. Ask about research, models, services, or pricing.',
-        greetAudio: 'en-sapa', conn: 'Demo connection interrupted. Please ask again.', connAudio: 'en-koneksi',
-        hearFail: 'Sorry, I cannot hear you in this browser yet. Reload the page, or use another browser.',
-        hearFailAudio: 'en-dengar-gagal', ended: 'Session ended',
+        conn: 'Voice orchestration unreachable. Retrying, the session will not pretend to work.',
+        connAudio: 'en-koneksi', ended: 'Session ended',
         again: 'Press the Talk With Agent button to start a new session.',
-        disclaimer: 'Anonymous synthetic voice, not a real person, local NeuGI synthetic voice for the greeting and knowledge base answers. Demo conversations may be recorded. Never share sensitive data. Your name and contact are recorded only with your permission, for human team follow-up. Session ends after 40 seconds idle.',
-        recLang: 'en-US', ttsLang: 'en-US' }
+        micWait: 'Requesting microphone permission', micHint: 'Allow the microphone, then just talk.',
+        disclaimer: 'Anonymous synthetic voice, not a real person. Voice is processed by the NeuGI orchestration server, demo conversations may be recorded. Never share sensitive data. Your name and contact are recorded only with your permission, for research, collaboration, or upcoming services interest. Session ends after 40 seconds idle.' }
     };
     function siteLang() {
       try { var v = localStorage.getItem('neugi-ship-lang'); if (v === 'en' || v === 'id') return v; } catch (e) {}
@@ -280,14 +252,16 @@
       panel.querySelector('.fd-sub').textContent = t.sub;
       panel.querySelector('.fd-disclaimer').textContent = t.disclaimer;
       cutBtn.textContent = t.cut; retryBtn.textContent = t.retry;
-      if (!S.active) { endBtn.textContent = t.close; setState(panel.dataset.state, t.ready); }
-      else endBtn.textContent = t.end;
+      endBtn.textContent = S.active ? t.end : t.close;
     }
 
     var S = { active: false, session: null, turns: 0, startedAt: 0,
-              stream: null, rec: null, audioCtx: null, raf: 0,
-              guard: createIdleGuard({}), timer: 0, speaking: false, thinking: false,
-              recFails: 0, speakToken: 0, audio: null, leadStage: null, ending: false, orch: false };
+              stream: null, audioCtx: null, source: null, processor: null,
+              ws: null, wsReady: false, wsRetries: 0, greeted: false,
+              guard: createIdleGuard({}), timer: 0, speaking: false,
+              thinking: false, audio: null, queue: [], playing: false,
+              leadStage: null, ending: false, userTurnEl: null,
+              barge: createBargeIn({}), sendBuf: [] };
 
     function addTurn(who, text) {
       var d = document.createElement('div');
@@ -297,24 +271,19 @@
       hist.appendChild(d); hist.scrollTop = hist.scrollHeight;
       return d;
     }
-    /* ganti teks giliran pengguna dengan historyText server sesudah respons */
-    function updateTurnText(turnEl, text) {
-      if (turnEl && turnEl.lastChild) turnEl.lastChild.textContent = text;
-    }
     function setState(state, label) {
       panel.dataset.state = state; statusEl.textContent = label;
-      cutBtn.disabled = !(S.active && state === 'bicara');
+      cutBtn.disabled = !(S.active && S.speaking);
     }
     function touch() { S.guard.touch(Date.now()); }
-
-    /* kunci satu sesi aktif per pengunjung, termasuk antar-tab */
+    var tabId = 't-' + Math.random().toString(36).slice(2);
     function claimLock() {
       try {
         var raw = localStorage.getItem('fd-lock');
         if (raw) { var lock = JSON.parse(raw);
           if (lock.tab !== tabId && Date.now() - lock.at < 5000) return false; }
         localStorage.setItem('fd-lock', JSON.stringify({ tab: tabId, at: Date.now() }));
-      } catch (e) { /* storage ditolak: kunci in-memory tetap jalan */ }
+      } catch (e) {}
       return true;
     }
     function releaseLock() {
@@ -322,513 +291,284 @@
         if (raw && JSON.parse(raw).tab === tabId) localStorage.removeItem('fd-lock');
       } catch (e) {}
     }
-    var tabId = 't-' + Math.random().toString(36).slice(2);
 
-    function stopMic() {
-      if (S.rec) { try { S.rec.onresult = null; S.rec.onerror = null; S.rec.onend = null; S.rec.abort(); } catch (e) {} S.rec = null; }
-      if (S.stream) { S.stream.getTracks().forEach(function (t) { t.stop(); }); S.stream = null; }
-      if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0;
-      if (S.audioCtx) { S.audioCtx.close().catch(function () {}); S.audioCtx = null; }
-    }
-    function stopSpeech() {
-      S.speaking = false; S.speakToken++;
-      if (S.audio) { try { S.audio.pause(); } catch (e) {} }
-      if (global.speechSynthesis) speechSynthesis.cancel();
-    }
-    /* Jalur suara utama: file audio SWARAI Nano 15F, elemen audio
-       di-unlock sinkron di gesture klik (Chrome Android membisu di
-       speechSynthesis). Sapaan diputar langsung saat klik. */
-    var AUDIO_BASE = '/assets/frontdesk-audio/';
-    /* Orkestrasi persisten Predator lewat tunnel produksi; bila mati,
-       widget jatuh ke demo cache + API serverless tanpa putus sesi. */
-    var ORCH = 'https://agent.neugi.com';
-    function fetchTimeout(url, opts, ms) {
-      var ctl = ('AbortController' in global) ? new AbortController() : null;
-      if (ctl) { opts.signal = ctl.signal; setTimeout(function () { ctl.abort(); }, ms); }
-      return fetch(url, opts);
-    }
-    function playAudioB64(b64, text, thenListen) {
-      var shown = redactClient(text, LANG, false);
-      addTurn('SWARAI Agent', shown); cap.textContent = shown;
-      var token = ++S.speakToken; S.speaking = true; touch();
+    /* ---- pemutaran antrean audio kalimat SWARAI dari server ---- */
+    function pumpQueue() {
+      if (S.playing || !S.queue.length) {
+        if (!S.queue.length && !S.playing && S.active && !S.thinking) {
+          S.speaking = false; setState('dengar', T().listening); cap.textContent = T().ask;
+        }
+        return;
+      }
+      var item = S.queue.shift();
+      S.playing = true; S.speaking = true; touch();
       setState('bicara', T().speaking);
+      if (item.text) {
+        var shown = redactClient(item.text, LANG, false);
+        addTurn('SWARAI Agent', shown); cap.textContent = shown;
+      }
       if (!S.audio) { S.audio = new Audio(); S.audio.preload = 'auto'; }
       var done = false;
-      var finish = function () { if (done || token !== S.speakToken) return; done = true;
-        S.speaking = false; touch(); if (S.active && thenListen) listen(); };
-      S.audio.onended = finish;
-      S.audio.onerror = function () { if (!done && token === S.speakToken) { done = true; speakBrowser(text, thenListen, true); } };
-      S.audio.src = 'data:audio/mpeg;base64,' + b64;
-      var pr = S.audio.play(); if (pr && pr.catch) pr.catch(finish);
-      setTimeout(finish, 60000);
-    }
-    /* audio ditanam base64 (repo hanya menerima teks): file data
-       dimuat sekali saat widget init, diputar sebagai data URI */
-    var fullAudioLoaded=false;
-    function loadFullAudio(){ if(fullAudioLoaded) return; fullAudioLoaded=true;
-      var sc=document.createElement('script'); sc.src='/assets/frontdesk-audio-data.js'; sc.async=true; document.head.appendChild(sc); }
-    (function loadGreetData(){ var sc=document.createElement('script');
-      sc.src='/assets/frontdesk-greet-data.js'; sc.async=true;
-      sc.onload=function(){ /* preload+decode sapaan bahasa terpilih sebelum klik */
-        try{ if(!S.audio){ S.audio=new Audio(); S.audio.preload='auto'; }
-          var g=global.__FD_AUDIO&&global.__FD_AUDIO[T().greetAudio];
-          if(g){ S.audio.src=g; S.audio.load(); } }catch(e){} };
-      document.head.appendChild(sc);
-      /* data audio penuh 2,9MB jangan blokir klik pertama: muat saat idle/hover */
-      if(global.requestIdleCallback) requestIdleCallback(loadFullAudio,{timeout:4000});
-      else setTimeout(loadFullAudio,3000);
-    })();
-    function playAudioFile(name, text, thenListen) {
-      playAudioQueue([name], text, thenListen);
-    }
-    /* antrean audio cache, mis. jawaban KB lalu prompt izin lead.
-       History/caption menampilkan teks utuh server (kontak teredaksi),
-       audio prompt statis tidak menyebut nama/kontak pengguna. */
-    function playAudioQueue(names, text, thenListen) {
-      var shown = redactClient(text, LANG, false);
-      addTurn('SWARAI Agent', shown); cap.textContent = shown;
-      var token = ++S.speakToken; S.speaking = true; touch();
-      setState('bicara', T().speaking);
-      if (!S.audio) { S.audio = new Audio(); S.audio.preload = 'auto'; }
-      var idx = 0, done = false;
-      var finish = function () { if (done || token !== S.speakToken) return; done = true;
-        S.speaking = false; touch(); if (S.active && thenListen) listen(); };
-      var fail = function () { if (!done && token === S.speakToken) { done = true; speakBrowser(text, thenListen, true); } };
-      var playNext = function () {
-        if (done || token !== S.speakToken) return;
-        if (idx >= names.length) { finish(); return; }
-        var name = names[idx++];
-        S.audio.onended = playNext;
-        S.audio.onerror = fail;
-        S.audio.src = (global.__FD_AUDIO && global.__FD_AUDIO[name]) || (AUDIO_BASE + name + '.mp3');
-        var pr = S.audio.play();
-        if (pr && pr.catch) pr.catch(fail);
+      var finish = function () {
+        if (done) return; done = true; S.playing = false; touch(); pumpQueue();
       };
-      playNext();
-      setTimeout(finish, 60000);
+      S.audio.onended = finish;
+      S.audio.onerror = finish; /* audio rusak: caption tetap tampil, lanjut antrean */
+      S.audio.src = item.src;
+      var pr = S.audio.play(); if (pr && pr.catch) pr.catch(finish);
+      setTimeout(finish, 45000);
     }
-    function notifyEnd(reason) {
-      var payload = JSON.stringify({ action: 'end', session: S.session, visitor: visitorId(), reason: reason });
-      try {
-        if (S.orch) fetch(ORCH + '/end', { method: 'POST', headers: { 'content-type': 'application/json' }, body: payload, keepalive: true }).catch(function () {});
-        else if (navigator.sendBeacon) navigator.sendBeacon('/api/frontdesk', new Blob([payload], { type: 'application/json' }));
-        else fetch('/api/frontdesk', { method: 'POST', headers: { 'content-type': 'application/json' }, body: payload, keepalive: true });
-      } catch (e) {}
+    function enqueueAudio(b64, text) {
+      S.queue.push({ src: 'data:audio/mpeg;base64,' + b64, text: text });
+      pumpQueue();
+    }
+    /* fallback jujur: audio prerekam SWARAI, bukan suara browser */
+    var fullAudioLoaded = false;
+    function loadFullAudio() {
+      if (fullAudioLoaded) return; fullAudioLoaded = true;
+      var sc = document.createElement('script');
+      sc.src = '/assets/frontdesk-audio-data.js'; sc.async = true;
+      document.head.appendChild(sc);
+    }
+    function playFallbackAudio() {
+      loadFullAudio();
+      var name = T().connAudio;
+      var tries = 0;
+      var iv = setInterval(function () {
+        tries++;
+        var src = global.__FD_AUDIO && global.__FD_AUDIO[name];
+        if (src) { clearInterval(iv); S.queue.push({ src: src, text: null }); pumpQueue(); }
+        else if (tries > 25) clearInterval(iv);
+      }, 200);
+    }
+    function stopSpeech() {
+      S.queue = []; S.playing = false; S.speaking = false;
+      if (S.audio) { try { S.audio.pause(); } catch (e) {} }
+    }
+    function bargeIn() {
+      if (!S.active) return;
+      stopSpeech(); touch();
+      if (S.ws && S.wsReady) { try { S.ws.send(JSON.stringify({ type: 'interrupt' })); } catch (e) {} }
+      setState('dengar', T().listening); cap.textContent = T().ask;
     }
 
     function endSession(reason, message) {
-      if (!S.active) { setState('berakhir', message || 'Sesi berakhir'); return; }
+      if (!S.active) { setState('berakhir', message || T().ended); return; }
       S.active = false;
       clearInterval(S.timer); S.timer = 0;
       stopMic(); stopSpeech(); releaseLock();
-      notifyEnd(reason);
-      S.session = null; S.thinking = false; S.leadStage = null; S.ending = false; S.orch = false;
+      if (S.ws) {
+        try { S.ws.send(JSON.stringify({ type: 'end', reason: reason })); } catch (e) {}
+        try { S.ws.close(); } catch (e) {}
+        S.ws = null; S.wsReady = false;
+      }
+      S.session = null; S.thinking = false; S.leadStage = null; S.ending = false; S.greeted = false;
       fab.dataset.on = '0'; fabLabel.textContent = 'Talk With Agent';
       panel.classList.add('open'); fab.setAttribute('aria-expanded', 'true');
-      setState('berakhir', message || 'Sesi berakhir');
+      setState('berakhir', message || T().ended);
       endBtn.textContent = T().close;
       cap.textContent = T().again;
     }
-    /* respons done (ringkasan lead/cap): ucapkan dulu sampai selesai,
-       baru tutup sesi. endSession langsung akan memotong suara ringkasan. */
     function endAfterSpeech(reason) {
       var waited = 0;
       var iv = setInterval(function () {
         waited += 200;
         if (!S.active) { clearInterval(iv); return; }
-        if (!S.speaking || waited >= 35000) { clearInterval(iv); endSession(reason, 'Sesi berakhir'); }
+        if ((!S.speaking && !S.queue.length) || waited >= 35000) {
+          clearInterval(iv); endSession(reason, T().ended);
+        }
       }, 200);
     }
     function micDenied() {
-      endSession('mic-denied', 'Izin mikrofon ditolak');
-      cap.textContent = 'Ketuk ikon gembok/setelan situs di bilah alamat, izinkan Mikrofon untuk neugi.com, lalu tekan Coba lagi. Bila tidak ada pilihan, muat ulang halaman.';
+      endSession('mic-denied', LANG === 'en' ? 'Microphone permission denied' : 'Izin mikrofon ditolak');
+      cap.textContent = LANG === 'en'
+        ? 'Tap the lock/site settings icon in the address bar, allow Microphone for neugi.com, then press Try again.'
+        : 'Ketuk ikon gembok/setelan situs di bilah alamat, izinkan Mikrofon untuk neugi.com, lalu tekan Coba lagi.';
       retryBtn.hidden = false; cutBtn.hidden = true;
     }
-
     function checkLimits() {
       if (!S.active) return;
-      claimLock(); /* perbarui heartbeat kunci antar-tab */
-      if (S.ending && S.speaking) return; /* ringkasan lead diucapkan dulu */
+      claimLock();
+      if (S.ending && S.speaking) return;
       var capHit = sessionCapReached(S.startedAt, S.turns, Date.now());
       if (capHit) {
         endSession('cap-' + capHit, capHit === 'giliran'
-          ? 'Sesi berakhir, batas 12 giliran tercapai'
-          : 'Sesi berakhir, batas 3 menit tercapai');
+          ? (LANG === 'en' ? 'Session ended, 12 turn limit reached' : 'Sesi berakhir, batas 12 giliran tercapai')
+          : (LANG === 'en' ? 'Session ended, 3 minute limit reached' : 'Sesi berakhir, batas 3 menit tercapai'));
         return;
       }
       if (!S.speaking && !S.thinking && S.guard.expired(Date.now())) {
-        endSession('idle', 'Sesi berakhir, 40 detik tidak ada suara');
+        endSession('idle', LANG === 'en' ? 'Session ended, 40 seconds of silence' : 'Sesi berakhir, 40 detik tidak ada suara');
       }
     }
 
-    /* Chrome Android: speechSynthesis yang dipanggil sesudah async
-       (izin mic + fetch) tanpa unlock di gesture klik sering diam
-       total tanpa error. Unlock sinkron di dalam handler klik. */
-    function unlockSpeech() {
-      if (!global.speechSynthesis) return;
-      try {
-        speechSynthesis.getVoices();
-        if (speechSynthesis.onvoiceschanged !== undefined && !unlockSpeech._hooked) {
-          unlockSpeech._hooked = true;
-          speechSynthesis.addEventListener('voiceschanged', function () { speechSynthesis.getVoices(); });
-        }
-        speechSynthesis.resume();
-        var u = new SpeechSynthesisUtterance(' ');
-        u.volume = 0; u.lang = 'id-ID';
-        speechSynthesis.speak(u);
-      } catch (e) { /* TTS tidak tersedia: caption tetap tampil */ }
-    }
-
-    /* Chrome Android: stream getUserMedia yang masih dipegang bisa
-       membuat webkitSpeechRecognition gagal audio-capture diam-diam.
-       Izin sudah didapat, lepas stream sebelum recognition jalan.
-       Idle guard sesudah ini disegarkan event recognition. */
-    function releaseMicStream() {
-      if (S.stream) { S.stream.getTracks().forEach(function (t) { t.stop(); }); S.stream = null; }
-      if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0;
-      if (S.audioCtx) { S.audioCtx.close().catch(function () {}); S.audioCtx = null; }
-    }
-
-    function speak(text, thenListen, audioName) {
-      if (audioName && audioName.length && typeof audioName !== 'string') {
-        playAudioQueue(audioName, text, thenListen); return;
-      }
-      if (audioName) { playAudioFile(audioName, text, thenListen); return; }
-      speakBrowser(text, thenListen, false);
-    }
-    function speakBrowser(text, thenListen, alreadyShown) {
-      var shown = redactClient(text, LANG, false);
-      if (!alreadyShown) addTurn('SWARAI Agent', shown);
-      cap.textContent = shown;
-      if (!global.speechSynthesis) { touch(); if (thenListen) listen(); return; }
-      /* pecah per kalimat: utterance panjang di Chrome bisa pause diam */
-      var chunks = String(text).match(/[^.!?]+[.!?]?\s*/g) || [text];
-      chunks = chunks.map(function (c) { return c.trim(); }).filter(Boolean);
-      if (!chunks.length) chunks = [text];
-      var token = ++S.speakToken;
-      S.speaking = true; touch();
-      setState('bicara', T().speaking);
-      var idx = 0;
-      var finish = function () {
-        if (token !== S.speakToken) return;
-        S.speaking = false; touch();
-        if (S.active && thenListen) listen();
-      };
-      var next = function () {
-        if (token !== S.speakToken || !S.active) return;
-        if (idx >= chunks.length) { finish(); return; }
-        var chunk = chunks[idx++];
-        var u = new SpeechSynthesisUtterance(chunk);
-        u.lang = T().ttsLang; u.rate = 1.0; u.volume = 1;
-        var voices = speechSynthesis.getVoices() || [];
-        for (var i = 0; i < voices.length; i++) {
-          if (voices[i].lang && voices[i].lang.toLowerCase().indexOf(LANG) === 0) { u.voice = voices[i]; break; }
-        }
-        var done = false;
-        var advance = function () { if (!done) { done = true; clearInterval(resumer); clearTimeout(watchdog); touch(); next(); } };
-        /* Chrome kadang tidak pernah menembak onend/onerror dan
-           utterance macet paused: resume berkala + watchdog lanjut
-           dengar, jangan membisu menggantung. */
-        var resumer = setInterval(function () {
-          try { if (speechSynthesis.paused) speechSynthesis.resume(); } catch (e) {}
-        }, 250);
-        var watchdog = setTimeout(advance, Math.min(20000, 3000 + chunk.length * 110));
-        u.onend = advance;
-        u.onerror = function (e) {
-          if (e && (e.error === 'interrupted' || e.error === 'canceled')) { clearInterval(resumer); clearTimeout(watchdog); return; }
-          advance();
-        };
-        try { speechSynthesis.resume(); speechSynthesis.speak(u); }
-        catch (e) { advance(); }
-      };
-      next();
-    }
-
-    function listen() {
-      if (!S.active) return;
-      var SR = global.SpeechRecognition || global.webkitSpeechRecognition;
-      if (!SR) {
-        endSession('asr-unsupported', 'Browser ini belum mendukung dengar suara');
-        cap.textContent = 'Coba Chrome terbaru untuk ngobrol suara. Riwayat tetap terlihat di atas.';
-        return;
-      }
-      releaseMicStream();
-      setState('dengar', T().listening);
-      cap.textContent = T().ask;
-      var rec = new SR();
-      rec.lang = T().recLang; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
-      S.rec = rec;
-      rec.onaudiostart = rec.onspeechstart = function () { touch(); };
-      rec.onresult = function (e) {
-        touch(); S.recFails = 0;
-        var last = e.results[e.results.length - 1];
-        var heard = last[0].transcript.trim();
-        if (heard) cap.textContent = redactClient(heard, LANG, true); /* kontak utuh tidak tampil */
-        if (last.isFinal && heard) ask(heard);
-      };
-      rec.onerror = function (e) {
+    /* ---- capture mikrofon -> PCM16 16k -> WebSocket ---- */
+    function startCapture(stream) {
+      var AC = global.AudioContext || global.webkitAudioContext;
+      S.audioCtx = new AC();
+      if (S.audioCtx.resume) S.audioCtx.resume().catch(function () {});
+      S.source = S.audioCtx.createMediaStreamSource(stream);
+      S.processor = S.audioCtx.createScriptProcessor(4096, 1, 1);
+      var mute = S.audioCtx.createGain(); mute.gain.value = 0;
+      S.processor.onaudioprocess = function (e) {
         if (!S.active) return;
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { micDenied(); return; }
-        if (e.error === 'no-speech') {
-          cap.textContent = 'Belum kedengaran. Bicara lebih dekat ke mikrofon ya.';
-          return; /* onend dengar ulang, idle guard tetap berlaku */
-        }
-        if (e.error === 'aborted') return;
-        /* audio-capture/network/dll di Chrome: jangan diam. Tampilkan,
-           hitung kegagalan beruntun, sesudah 3x beri jalan keluar. */
-        S.recFails++;
-        cap.textContent = 'Dengar suara terganggu (' + e.error + '). Mencoba lagi...';
-        if (S.recFails >= 3) {
-          S.recFails = 0;
-          speak(T().hearFail, true, T().hearFailAudio);
-        }
-      };
-      rec.onend = function () {
-        /* dengar ulang selama sesi aktif dan tidak sedang bicara/pikir,
-           supaya ngobrol mengalir tanpa tekan tombol lagi */
-        if (S.active && !S.speaking && !S.thinking && panel.dataset.state === 'dengar') {
-          setTimeout(function () { if (S.active && panel.dataset.state === 'dengar') listen(); }, 80);
+        var samples = e.inputBuffer.getChannelData(0);
+        var rms = frameRms(samples);
+        var durMs = samples.length / S.audioCtx.sampleRate * 1000;
+        if (rms > 0.012) touch();
+        /* barge-in otomatis: suara pengguna saat agent bicara memotong */
+        if (S.barge.feed(rms, durMs, S.speaking || S.playing)) bargeIn();
+        if (!S.ws || !S.wsReady) return;
+        var pcm = downsampleToPcm16(samples, S.audioCtx.sampleRate);
+        S.sendBuf.push(pcm);
+        var total = 0, i;
+        for (i = 0; i < S.sendBuf.length; i++) total += S.sendBuf[i].length;
+        if (total >= 1600) { /* kirim per 100ms */
+          var merged = new Int16Array(total), off = 0;
+          for (i = 0; i < S.sendBuf.length; i++) { merged.set(S.sendBuf[i], off); off += S.sendBuf[i].length; }
+          S.sendBuf = [];
+          try { S.ws.send(merged.buffer); } catch (err) {}
         }
       };
-      try { rec.start(); } catch (e) { /* sudah jalan */ }
+      S.source.connect(S.processor);
+      S.processor.connect(mute);
+      mute.connect(S.audioCtx.destination);
+    }
+    function stopMic() {
+      if (S.processor) { try { S.processor.onaudioprocess = null; S.processor.disconnect(); } catch (e) {} S.processor = null; }
+      if (S.source) { try { S.source.disconnect(); } catch (e) {} S.source = null; }
+      if (S.stream) { S.stream.getTracks().forEach(function (t) { t.stop(); }); S.stream = null; }
+      if (S.audioCtx) { S.audioCtx.close().catch(function () {}); S.audioCtx = null; }
+      S.sendBuf = [];
     }
 
-    /* KB lokal cermin server: jawaban audio cache instan tanpa roundtrip,
-       giliran tetap disinkronkan ke server di latar untuk pagar sesi. */
-    var LOCAL_KB=[
-      ['identitas',['siapa kamu','siapa anda','kamu siapa','model apa','model ai apa','pakai model','dibuat oleh siapa','who are you','what model','your name','nama kamu','model bahasa apa','llm apa','base model','underlying model','siapa yang membuat','siapa pembuat','provider apa','penyedia apa','perusahaan apa','trained by','developed by','are you chatgpt','kamu chatgpt'],'Saya SWARAI Agent, suara sintetik anonim dari laboratorium riset AI NeuGI di neugi.com. Saya membantu soal riset, model, layanan, dan harga.','I am the SWARAI Agent, an anonymous synthetic voice from the NeuGI AI research laboratory at neugi.com. I help with research, models, services, and pricing.'],
-      ['neugi-apa',['neugi.com','neugi dot com','newg','niugi','neugi itu apa','neugi apa','laboratorium','lab riset','website ini','situs ini','web ini'],'NeuGI adalah laboratorium riset AI. Fokusnya model bahasa dan suara Bahasa Indonesia, arsitektur agent, dan produk yang bisa dipasang lokal privat. Detail risetnya ada di halaman riset neugi.com.','NeuGI is an AI research laboratory. It focuses on Indonesian language and voice models, agent architecture, and products that can run locally and privately. Research details are on the neugi.com research page.'],
-      ['smar-zero',['smar zero','model smar','smar'],'SMAR Zero adalah model bahasa Bahasa Indonesia riset tim neugi.com, tersedia di halaman Models. SMAR Atom adalah varian kecil satu file untuk orkestrasi agent lokal di perangkat terbatas.','SMAR Zero is an Indonesian language model by the neugi.com research team, available on the Models page. SMAR Atom is the small single file variant for local agent orchestration on limited devices.'],
-      ['swarai',['swarai','model suara','suara ai'],'SWARAI adalah model suara Bahasa Indonesia riset tim neugi.com, termasuk SWARAI ASR untuk pengenalan suara dan suara sintetik untuk antarmuka bicara. Suara yang kamu dengar di demo ini sintetik, bukan orang asli.','SWARAI is an Indonesian voice model by the neugi.com research team, including SWARAI ASR for speech recognition and synthetic voices for voice interfaces. The voice you hear in this demo is synthetic, not a real person.'],
-      ['frontdesk',['frontdesk','tombol suara','demo ini','call center'],'Ini demo frontdesk suara NeuGI: arsitektur full duplex dengan knowledge base dinamis dari isi web, jadi jawabannya mengikuti data terbaru lab. Versi pelanggan dipasang lokal privat di mesin mereka.','This is the NeuGI voice frontdesk demo: a full duplex architecture with a dynamic knowledge base from the website, so answers follow the latest lab data. The customer version runs locally and privately on their machines.'],
-      ['harga-landing',['harga landing','landing page'],'Landing page Rp990 ribu, garansi refund 30 hari, DP 50 persen dan lunas sebelum serah terima.','Landing page Rp990 thousand, 30 day refund guarantee, 50 percent deposit and full payment before handover.'],
-      ['harga-company',['company profile'],'Company profile Rp1,9 juta, garansi refund 60 hari, DP 50 persen dan lunas sebelum serah terima.','Company profile Rp1.9 million, 60 day refund guarantee, 50 percent deposit and full payment before handover.'],
-      ['layanan-chatbot',['chatbot','tambah chatbot'],'Tambahan chatbot konsultasi dulu, kisaran Rp3,5 sampai 4,5 juta tergantung kebutuhan, konfirmasi akhir lewat tim manusia.','Chatbot add-on starts with consultation, around Rp3.5 to 4.5 million depending on needs, final confirmation through our human team.'],
-      ['maintenance',['maintenance','perawatan'],'Maintenance konsultasi dulu, kisaran Rp300 sampai 500 ribu per tahun.','Maintenance starts with consultation, around Rp300 to 500 thousand per year.'],
-      ['program',['program','membership','gabung'],'Program dan membership NeuGI ada di bagian Programs di neugi.com. Untuk kerja sama atau pilot, tim manusia yang menindaklanjuti.','NeuGI programs and memberships are in the Programs section on neugi.com. For partnerships or pilots, our human team follows up.'],
-      ['lokal-privat',['lokal','privat','data keluar','offline'],'Arsitekturnya bisa dipasang lokal privat: data tidak keluar kantor, model bahasa dapat diganti termasuk lokal. Demo web ini versi terbatas untuk mencoba pengalamannya.','The architecture can run locally and privately: data does not leave your office, and the language model can be replaced including a local one. This web demo is a limited version to try the experience.']
-    ];
-    function localKb(q){ var t=String(q).toLowerCase(),best=null,score=0;
-      for(var i=0;i<LOCAL_KB.length;i++) for(var j=0;j<LOCAL_KB[i][1].length;j++){
-        var tr=LOCAL_KB[i][1][j]; if(t.indexOf(tr)>=0&&tr.length>score){best=LOCAL_KB[i];score=tr.length;} }
-      return best; }
-    function syncTurn(q, userTurn){ fetch('/api/frontdesk',{method:'POST',headers:{'content-type':'application/json'},keepalive:true,
-      body:JSON.stringify({action:'turn',session:S.session,visitor:visitorId(),question:q,lang:LANG})})
-      .then(function(r){return r.json();}).then(function(j){
-        if(j.session)S.session=j.session;
-        updateTurnText(userTurn, historyTextFor(q, j, LANG));
-        /* jaring pengaman: server memulai alur lead walau deteksi lokal
-           meleset, tawaran izin tetap diucapkan sesudah jawaban lokal */
-        if(j.lead && LEAD_ACTIVE[j.lead.stage] && S.active){
-          S.leadStage=j.lead.stage;
-          var stage=j.lead.stage, waited=0;
-          var iv=setInterval(function(){ waited+=200;
-            if(!S.active || S.leadStage!==stage || waited>=35000){ clearInterval(iv); return; }
-            if(!S.speaking){ clearInterval(iv);
-              speak(j.text, true, leadAudioNames(j, LANG) || j.audio); }
-          },200);
-        }
-      }).catch(function(){}); }
-    function ask(q) {
-      if (!S.active || S.thinking) return;
-      if (S.rec) { try { S.rec.onend = null; S.rec.stop(); } catch (e) {} }
-      S.turns++; touch();
-      var detected = detectLang(q, LANG);
-      if (detected !== LANG) { LANG = detected; applyLang(); }
-      /* history tidak pernah menampilkan transkrip mentah: redaksi klien
-         dulu, diganti historyText server begitu respons tiba */
-      var userTurn = addTurn(T().you, redactClient(q, LANG, true));
-      if (S.orch) {
-        S.thinking = true; setState('pikir', T().thinking); cap.textContent = '';
-        fetchTimeout(ORCH + '/turn', { method: 'POST', headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ session: S.session, visitor: visitorId(), question: q, lang: LANG }) }, 30000)
-        .then(function (r) { if (!r.ok) throw new Error('orch'); return r.json(); })
-        .then(function (j) {
-          S.thinking = false; touch(); if (!S.active) return;
+    /* ---- WebSocket orkestrasi Predator ---- */
+    function connectWs() {
+      setState('pikir', T().connecting);
+      var ws;
+      try { ws = new WebSocket(ORCH_WS); }
+      catch (e) { wsFailed(); return; }
+      ws.binaryType = 'arraybuffer';
+      S.ws = ws;
+      var opened = false;
+      var openTimer = setTimeout(function () { if (!opened) { try { ws.close(); } catch (e) {} } }, 6000);
+      ws.onopen = function () {
+        opened = true; clearTimeout(openTimer);
+        S.wsReady = true; S.wsRetries = 0; touch();
+        ws.send(JSON.stringify({ type: 'start', lang: LANG, visitor: visitorId() }));
+      };
+      ws.onmessage = function (ev) {
+        if (!S.active) return;
+        var j; try { j = JSON.parse(ev.data); } catch (e) { return; }
+        touch();
+        if (j.type === 'greeting') {
+          S.session = j.session; S.greeted = true;
+          if (j.lang && j.lang !== LANG) { LANG = j.lang; applyLang(); }
+          enqueueAudio(j.audio_mp3_b64, j.text);
+        } else if (j.type === 'speech_start') {
+          if (!S.speaking) { setState('dengar', T().listening); }
+        } else if (j.type === 'partial') {
+          if (j.text) cap.textContent = redactClient(j.text, LANG, true);
+        } else if (j.type === 'heard') {
+          S.turns++; S.thinking = true;
+          setState('pikir', T().thinking);
+          S.userTurnEl = addTurn(T().you, redactClient(j.text, LANG, true));
+        } else if (j.type === 'audio') {
+          S.thinking = false;
+          enqueueAudio(j.audio_mp3_b64, j.text);
+        } else if (j.type === 'turn_done') {
+          S.thinking = false;
           if (j.session) S.session = j.session;
           if (j.lang && j.lang !== LANG) { LANG = j.lang; applyLang(); }
-          updateTurnText(userTurn, historyTextFor(q, j, LANG));
-          S.leadStage = (j.lead && LEAD_ACTIVE[j.lead.stage]) ? j.lead.stage : null;
-          if (j.done) S.ending = true;
-          if (j.audio_mp3_b64) playAudioB64(j.audio_mp3_b64, j.text, !j.done);
-          else speak(j.text, !j.done, leadAudioNames(j, LANG) || j.audio);
-          if (j.done) endAfterSpeech('server-done');
-        }).catch(function () {
-          /* Predator mati di tengah sesi: lanjut demo cache, jangan putus */
-          S.orch = false; S.session = null; S.thinking = false; touch();
-          if (S.active) askFallback(q, userTurn);
-        });
-        return;
-      }
-      askFallback(q, userTurn);
-    }
-    function askFallback(q, userTurn) {
-      /* minat + giliran lead + sensitif/kontak selalu lewat server:
-         KB lokal instan akan menelan tawaran izin dan memutus alur lead */
-      var serverFirst = needsServer(q, S.leadStage);
-      var hit = serverFirst ? null : localKb(q);
-      if (hit) {
-        syncTurn(q, userTurn); /* pagar server tetap dihitung, suara tidak menunggu */
-        speak(LANG==='en'?hit[3]:hit[2], true, (LANG==='en'?'en-':'')+'kb-'+hit[0]);
-        return;
-      }
-      S.thinking = true;
-      setState('pikir', T().thinking); cap.textContent = '';
-      /* eskalasi streaming: kalimat pertama diucapkan begitu tiba */
-      var spoken=false, queue=[], playing=false;
-      var pump=function(){ if(playing||!queue.length) return; playing=true;
-        var text=queue.shift(); spoken=true;
-        speakBrowser(text,false,false);
-        var iv=setInterval(function(){ if(!S.speaking){clearInterval(iv);playing=false;
-          if(queue.length)pump(); else if(S.active&&!S.thinking)listen(); } },150); };
-      fetch('/api/frontdesk', {
-        method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ action: 'turn', session: S.session, visitor: visitorId(), question: q, lang: LANG, stream: !serverFirst })
-      }).then(function (r) {
-        var ct=r.headers.get('content-type')||'';
-        if (!r.body || ct.indexOf('ndjson')<0) return r.json().then(function(j){ return {json:j}; });
-        var reader=r.body.getReader(), dec=new TextDecoder(), buf='';
-        var step=function(){ return reader.read().then(function(res){
-          if(res.done) return {streamed:true};
-          buf+=dec.decode(res.value,{stream:true});
-          var lines=buf.split('\n'); buf=lines.pop();
-          lines.forEach(function(line){ if(!line.trim())return; var j; try{j=JSON.parse(line);}catch(e){return;}
-            if(j.session)S.session=j.session;
-            if(j.type==='sentence'&&j.text){ if(new RegExp(['sol'+'ar','up'+'stage','ki'+'lo','gr'+'oq','open'+'ai','chat'+'gpt','cla'+'ude','gem'+'ini','lla'+'ma','qw'+'en','mist'+'ral','nem'+'otron'].join('|'),'i').test(j.text)) j.text=(LANG==='en'?'I am the SWARAI Agent, an anonymous synthetic voice from the NeuGI AI research laboratory at neugi.com.':'Saya SWARAI Agent, suara sintetik anonim dari laboratorium riset AI NeuGI di neugi.com.'); queue.push(j.text); pump(); }
-            if(j.type==='final'&&j.text&&!spoken&&!queue.length){ queue.push(j.text); pump(); }
-            if(j.done) S._serverDone=true;
-          });
-          return step();
-        }); };
-        return step();
-      }).then(function (out) {
-        S.thinking = false; touch();
-        if (!S.active) return;
-        if (out && out.json) { var j=out.json;
-          if (j.session) S.session = j.session;
-          updateTurnText(userTurn, historyTextFor(q, j, LANG));
-          S.leadStage = (j.lead && LEAD_ACTIVE[j.lead.stage]) ? j.lead.stage : null;
-          var audio = leadAudioNames(j, LANG) || j.audio;
-          if (j.done) { S.ending = true; speak(j.text, false, audio); endAfterSpeech('server-done'); return; }
-          speak(j.text, true, audio); return;
+          S.leadStage = (j.lead && j.lead.stage) ? j.lead.stage : null;
+          if (j.done) { S.ending = true; endAfterSpeech('server-done'); }
+          else if (!S.speaking && !S.queue.length) { setState('dengar', T().listening); cap.textContent = T().ask; }
+        } else if (j.type === 'error') {
+          S.thinking = false;
+          cap.textContent = T().conn;
         }
-        S.leadStage = null; /* eskalasi streaming bukan giliran lead */
-        if (!spoken && !queue.length) speak(T().conn, true, T().connAudio);
-        else if (!playing && S.active) listen();
-        if (S._serverDone) { S.ending = true; endAfterSpeech('server-done'); }
-      }).catch(function () {
-        S.thinking = false; touch();
-        if (S.active && !spoken) speak(T().conn, true, T().connAudio);
-      });
+      };
+      ws.onerror = function () { /* onclose yang menangani */ };
+      ws.onclose = function () {
+        clearTimeout(openTimer);
+        S.wsReady = false;
+        if (S.active) wsFailed();
+      };
+    }
+    function wsFailed() {
+      if (!S.active) return;
+      S.wsRetries++;
+      cap.textContent = T().conn;
+      setState('pikir', T().connecting);
+      if (S.wsRetries === 1) playFallbackAudio();
+      if (S.wsRetries <= 3) {
+        setTimeout(function () { if (S.active) connectWs(); }, 1500 * S.wsRetries);
+      } else {
+        endSession('orch-unreachable', LANG === 'en' ? 'Voice orchestration unreachable' : 'Orkestrasi suara tidak terjangkau');
+        retryBtn.hidden = false;
+      }
     }
 
-    /* deteksi aktivitas suara nyata dari mikrofon untuk idle guard */
-    function watchVoice(stream) {
-      try {
-        var AC = global.AudioContext || global.webkitAudioContext;
-        if (!AC) return;
-        S.audioCtx = new AC(); if (S.audioCtx.resume) S.audioCtx.resume().catch(function () {});
-        var src = S.audioCtx.createMediaStreamSource(stream);
-        var analyser = S.audioCtx.createAnalyser(); analyser.fftSize = 512;
-        src.connect(analyser);
-        var buf = new Uint8Array(analyser.fftSize);
-        var tick = function () {
-          if (!S.active) return;
-          analyser.getByteTimeDomainData(buf);
-          var sum = 0;
-          for (var i = 0; i < buf.length; i++) { var d = (buf[i] - 128) / 128; sum += d * d; }
-          if (Math.sqrt(sum / buf.length) > 0.02) touch();
-          S.raf = requestAnimationFrame(tick);
-        };
-        tick();
-      } catch (e) { /* tanpa analyser, hasil ASR tetap menyentuh guard */ }
-    }
-
-    /* SATU KLIK langsung ON. Tidak ada langkah tambahan sesudah izin mic. */
     function startSession() {
-      unlockSpeech(); /* sinkron di gesture klik */
-      /* sapaan audio file diputar sinkron di gesture klik, sebelum
-         async izin mic/fetch, supaya Chrome Android benar-benar bunyi */
-      var greetNow = !S.active;
       panel.classList.add('open'); fab.setAttribute('aria-expanded', 'true');
-      if (S.active) return; /* satu sesi aktif per pengunjung */
+      if (S.active) return;
       if (!claimLock()) {
-        setState('berakhir', 'Sesi sudah aktif di tab lain');
-        cap.textContent = 'Tutup sesi di tab lain dulu, lalu tekan tombol ini lagi.';
+        setState('berakhir', LANG === 'en' ? 'Session active in another tab' : 'Sesi sudah aktif di tab lain');
+        cap.textContent = LANG === 'en' ? 'Close the session in the other tab first.' : 'Tutup sesi di tab lain dulu, lalu tekan tombol ini lagi.';
         return;
       }
       retryBtn.hidden = true; cutBtn.hidden = false; endBtn.textContent = T().end;
-      S.active = true; S.turns = 0; S.startedAt = Date.now(); S.leadStage = null; S.ending = false; touch();
-      fab.dataset.on = '1'; fabLabel.textContent = 'Sesi suara aktif';
+      S.active = true; S.turns = 0; S.startedAt = Date.now();
+      S.leadStage = null; S.ending = false; S.greeted = false; S.wsRetries = 0; touch();
+      fab.dataset.on = '1'; fabLabel.textContent = LANG === 'en' ? 'Voice session active' : 'Sesi suara aktif';
       hist.innerHTML = '';
-      if (greetNow) playAudioFile(T().greetAudio, T().greet, false);
-      setState('pikir', 'Meminta izin mikrofon');
-      cap.textContent = 'Izinkan mikrofon, sesudah itu langsung ngobrol.';
+      setState('pikir', T().micWait);
+      cap.textContent = T().micHint;
       S.timer = setInterval(checkLimits, 1000);
-
       loadFullAudio();
       var micReady = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
-        ? navigator.mediaDevices.getUserMedia({ audio: true })
+        ? navigator.mediaDevices.getUserMedia({ audio: {
+            echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
         : Promise.reject(new Error('no-mic'));
-      var startReady = fetchTimeout(ORCH + '/start', {
-          method: 'POST', headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ visitor: visitorId(), lang: LANG })
-        }, 5000).then(function (r) { if (!r.ok) throw new Error('orch'); return r.json(); })
-        .then(function (j) { S.orch = true; return j; })
-        .catch(function () { S.orch = false;
-          return fetch('/api/frontdesk', {
-            method: 'POST', headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ action: 'start', visitor: visitorId(), lang: LANG })
-          }).then(function (r) { return r.json(); }).catch(function(){ return null; });
-        });
-      /* mic dan sesi server paralel, bukan serial: hemat satu roundtrip */
-      Promise.all([micReady, startReady]).then(function (pair) {
-        var stream=pair[0], j=pair[1];
-        if (!S.active) { stream.getTracks().forEach(function (t) { t.stop(); }); return null; }
-        S.stream = stream; watchVoice(stream); touch();
-        return j;
-      }).then(function (j) {
-        if (!S.active || !j) return;
-        S.session = j.session; touch();
-        touch(); if (!S.speaking) listen(); else { var waitGreet = setInterval(function(){ if(!S.speaking){ clearInterval(waitGreet); if(S.active) listen(); } }, 300); }
+      connectWs(); /* sambung orkestrasi paralel izin mikrofon */
+      micReady.then(function (stream) {
+        if (!S.active) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+        S.stream = stream; touch();
+        startCapture(stream);
+        if (!S.speaking) { setState('dengar', T().listening); cap.textContent = T().ask; }
       }).catch(function (err) {
         if (!S.active) return;
         if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) micDenied();
         else if (err && err.name === 'NotFoundError') {
-          endSession('mic-missing', 'Mikrofon tidak ditemukan');
-          cap.textContent = 'Perangkat ini tidak melaporkan mikrofon. Coba perangkat atau browser lain.';
+          endSession('mic-missing', LANG === 'en' ? 'No microphone found' : 'Mikrofon tidak ditemukan');
           retryBtn.hidden = false;
         } else {
-          endSession('mic-error', 'Mikrofon gagal dibuka');
-          cap.textContent = 'Tutup aplikasi lain yang memakai mikrofon, lalu tekan Coba lagi.';
+          endSession('mic-error', LANG === 'en' ? 'Microphone failed to open' : 'Mikrofon gagal dibuka');
           retryBtn.hidden = false;
         }
       });
     }
 
     applyLang();
+    setState('siap', T().ready);
     try { new MutationObserver(function () { var nl = siteLang(); if (nl !== LANG) { LANG = nl; applyLang(); } })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (e) {}
     global.addEventListener('storage', function (e) { if (e.key === 'neugi-ship-lang') { LANG = siteLang(); applyLang(); } });
-    fab.addEventListener('pointerenter', loadFullAudio); fab.addEventListener('touchstart', loadFullAudio, {passive:true});
     fab.addEventListener('click', startSession);
     retryBtn.addEventListener('click', startSession);
-    panel.querySelector('.fd-orb').addEventListener('click', function(){ if(S.active&&S.speaking){ stopSpeech(); touch(); listen(); } });
-    document.addEventListener('keydown', function(e){ if(e.key==='Escape'&&S.active&&S.speaking){ stopSpeech(); touch(); listen(); } });
-    cutBtn.addEventListener('click', function () {
-      if (!S.active) return;
-      stopSpeech(); touch(); listen(); /* barge-in: potong lalu langsung dengar */
-    });
+    panel.querySelector('.fd-orb').addEventListener('click', function () { if (S.active && S.speaking) bargeIn(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.active && S.speaking) bargeIn(); });
+    cutBtn.addEventListener('click', function () { if (S.active) bargeIn(); });
     endBtn.addEventListener('click', function () {
-      if (S.active) endSession('manual', 'Sesi berakhir');
+      if (S.active) endSession('manual', T().ended);
       else { panel.classList.remove('open'); fab.setAttribute('aria-expanded', 'false'); }
     });
     panel.querySelector('#fd-close').addEventListener('click', function () {
-      if (S.active) endSession('manual', 'Sesi berakhir');
+      if (S.active) endSession('manual', T().ended);
       panel.classList.remove('open'); fab.setAttribute('aria-expanded', 'false');
     });
     global.addEventListener('pagehide', function () {
-      if (S.active) { notifyEnd('pagehide'); stopMic(); stopSpeech(); releaseLock(); }
+      if (S.active) { stopMic(); stopSpeech(); releaseLock(); if (S.ws) { try { S.ws.close(); } catch (e) {} } }
     });
   }
 
