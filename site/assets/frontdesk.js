@@ -261,7 +261,9 @@
               guard: createIdleGuard({}), timer: 0, speaking: false,
               thinking: false, audio: null, queue: [], playing: false,
               leadStage: null, ending: false, userTurnEl: null,
-              barge: createBargeIn({}), sendBuf: [] };
+              barge: createBargeIn({}), sendBuf: [], playSource: null,
+              blockedItem: null, playStartedAt: 0, lastFrameAt: 0,
+              greetTimer: 0, preroll: [] };
 
     function addTurn(who, text) {
       var d = document.createElement('div');
@@ -292,34 +294,92 @@
       } catch (e) {}
     }
 
-    /* ---- pemutaran antrean audio kalimat SWARAI dari server ---- */
+    /* ---- pemutaran antrean audio kalimat SWARAI dari server ----
+       AudioContext dibuat + di-resume SINKRON di klik (unlockAudio),
+       playback lewat WebAudio decodeAudioData. Audio element yang
+       dibuat sesudah izin mikrofon ditolak autoplay Chrome mobile
+       dan greeting hilang diam-diam: itu bug Turn 16. */
+    function unlockAudio() {
+      var AC = global.AudioContext || global.webkitAudioContext;
+      if (!AC) return null;
+      if (!S.audioCtx) S.audioCtx = new AC();
+      if (S.audioCtx.resume) S.audioCtx.resume().catch(function () {});
+      try { /* buffer senyap dalam gestur klik membuka kunci audio */
+        var buf = S.audioCtx.createBuffer(1, 1, 22050);
+        var src = S.audioCtx.createBufferSource();
+        src.buffer = buf; src.connect(S.audioCtx.destination); src.start(0);
+      } catch (e) {}
+      return S.audioCtx;
+    }
+    function b64ToBuffer(b64) {
+      var bin = atob(b64), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
     function pumpQueue() {
-      if (S.playing || !S.queue.length) {
-        if (!S.queue.length && !S.playing && S.active && !S.thinking) {
+      if (S.playing || S.blockedItem || !S.queue.length) {
+        if (!S.queue.length && !S.playing && !S.blockedItem && S.active && !S.thinking) {
           S.speaking = false; setState('dengar', T().listening); cap.textContent = T().ask;
         }
         return;
       }
       var item = S.queue.shift();
-      S.playing = true; S.speaking = true; touch();
+      S.playing = true; S.speaking = true; S.playStartedAt = Date.now(); touch();
       setState('bicara', T().speaking);
       if (item.text) {
         var shown = redactClient(item.text, LANG, false);
         addTurn('SWARAI Agent', shown); cap.textContent = shown;
       }
-      if (!S.audio) { S.audio = new Audio(); S.audio.preload = 'auto'; }
       var done = false;
       var finish = function () {
-        if (done) return; done = true; S.playing = false; touch(); pumpQueue();
+        if (done) return; done = true;
+        S.playing = false; S.playSource = null; touch(); pumpQueue();
       };
-      S.audio.onended = finish;
-      S.audio.onerror = finish; /* audio rusak: caption tetap tampil, lanjut antrean */
-      S.audio.src = item.src;
-      var pr = S.audio.play(); if (pr && pr.catch) pr.catch(finish);
-      setTimeout(finish, 45000);
+      var blocked = function () {
+        /* playback ditolak browser: JANGAN diam, simpan item dan
+           minta ketuk orb, ketukan itu gestur yang membuka kunci */
+        if (done) return; done = true;
+        S.playing = false; S.speaking = false; S.blockedItem = item;
+        setState('dengar', LANG === 'en' ? 'Tap the orb to enable sound' : 'Ketuk orb untuk menyalakan suara');
+        cap.textContent = LANG === 'en'
+          ? 'The browser blocked audio. Tap the orb and the greeting will play.'
+          : 'Browser menahan audio. Ketuk orb, sapaan langsung diputar.';
+      };
+      var ctx = S.audioCtx;
+      var playDecoded = function (arrayBuf) {
+        ctx.decodeAudioData(arrayBuf, function (audioBuf) {
+          if (done) return;
+          if (ctx.state !== 'running') { blocked(); return; }
+          var src = ctx.createBufferSource();
+          src.buffer = audioBuf; src.connect(ctx.destination);
+          S.playSource = src; src.onended = finish;
+          try { src.start(0); } catch (e) { blocked(); }
+        }, function () { blocked(); });
+      };
+      if (ctx && item.b64) {
+        if (ctx.state !== 'running' && ctx.resume) {
+          ctx.resume().then(function () {
+            if (ctx.state === 'running') playDecoded(b64ToBuffer(item.b64));
+            else blocked();
+          }).catch(blocked);
+        } else playDecoded(b64ToBuffer(item.b64));
+      } else if (item.src) { /* audio prerekam fallback data URI */
+        if (!S.audio) { S.audio = new Audio(); S.audio.preload = 'auto'; }
+        S.audio.onended = finish; S.audio.onerror = blocked;
+        S.audio.src = item.src;
+        var pr = S.audio.play(); if (pr && pr.catch) pr.catch(blocked);
+      } else { finish(); return; }
+      setTimeout(function () { if (!S.blockedItem) finish(); }, 45000);
     }
-    function enqueueAudio(b64, text) {
-      S.queue.push({ src: 'data:audio/mpeg;base64,' + b64, text: text });
+    function replayBlocked() {
+      if (!S.blockedItem) return false;
+      unlockAudio();
+      var item = S.blockedItem; S.blockedItem = null;
+      S.queue.unshift(item); pumpQueue();
+      return true;
+    }
+    function enqueueAudio(b64, text, isGreeting) {
+      S.queue.push({ b64: b64, text: text, greeting: !!isGreeting });
       pumpQueue();
     }
     /* fallback jujur: audio prerekam SWARAI, bukan suara browser */
@@ -342,7 +402,8 @@
       }, 200);
     }
     function stopSpeech() {
-      S.queue = []; S.playing = false; S.speaking = false;
+      S.queue = []; S.playing = false; S.speaking = false; S.blockedItem = null;
+      if (S.playSource) { try { S.playSource.onended = null; S.playSource.stop(); } catch (e) {} S.playSource = null; }
       if (S.audio) { try { S.audio.pause(); } catch (e) {} }
     }
     function bargeIn() {
@@ -356,7 +417,9 @@
       if (!S.active) { setState('berakhir', message || T().ended); return; }
       S.active = false;
       clearInterval(S.timer); S.timer = 0;
+      clearTimeout(S.greetTimer); S.greetTimer = 0;
       stopMic(); stopSpeech(); releaseLock();
+      if (S.audioCtx) { S.audioCtx.close().catch(function () {}); S.audioCtx = null; }
       if (S.ws) {
         try { S.ws.send(JSON.stringify({ type: 'end', reason: reason })); } catch (e) {}
         try { S.ws.close(); } catch (e) {}
@@ -397,6 +460,12 @@
           : (LANG === 'en' ? 'Session ended, 3 minute limit reached' : 'Sesi berakhir, batas 3 menit tercapai'));
         return;
       }
+      if (S.stream && S.lastFrameAt && Date.now() - S.lastFrameAt > 3000
+          && S.audioCtx && S.audioCtx.state !== 'running' && !S.blockedItem) {
+        cap.textContent = LANG === 'en'
+          ? 'Audio is paused by the browser. Tap the orb to resume listening.'
+          : 'Audio ditahan browser. Ketuk orb untuk lanjut mendengarkan.';
+      }
       if (!S.speaking && !S.thinking && S.guard.expired(Date.now())) {
         endSession('idle', LANG === 'en' ? 'Session ended, 40 seconds of silence' : 'Sesi berakhir, 40 detik tidak ada suara');
       }
@@ -404,22 +473,38 @@
 
     /* ---- capture mikrofon -> PCM16 16k -> WebSocket ---- */
     function startCapture(stream) {
-      var AC = global.AudioContext || global.webkitAudioContext;
-      S.audioCtx = new AC();
+      if (!S.audioCtx) unlockAudio(); /* normalnya sudah dibuat di klik */
+      if (!S.audioCtx) return;
       if (S.audioCtx.resume) S.audioCtx.resume().catch(function () {});
       S.source = S.audioCtx.createMediaStreamSource(stream);
       S.processor = S.audioCtx.createScriptProcessor(4096, 1, 1);
       var mute = S.audioCtx.createGain(); mute.gain.value = 0;
       S.processor.onaudioprocess = function (e) {
         if (!S.active) return;
+        S.lastFrameAt = Date.now();
         var samples = e.inputBuffer.getChannelData(0);
         var rms = frameRms(samples);
         var durMs = samples.length / S.audioCtx.sampleRate * 1000;
         if (rms > 0.012) touch();
-        /* barge-in otomatis: suara pengguna saat agent bicara memotong */
-        if (S.barge.feed(rms, durMs, S.speaking || S.playing)) bargeIn();
+        /* barge-in otomatis: suara pengguna saat agent bicara memotong.
+           Grace 900ms awal sapaan: gema speaker sendiri tidak memotong. */
+        var grace = S.playing && Date.now() - S.playStartedAt < 900;
+        if (!grace && S.barge.feed(rms, durMs, S.speaking || S.playing)) {
+          bargeIn();
+          /* kirim preroll ucapan yang memotong supaya awal kata tidak hilang */
+          if (S.ws && S.wsReady) S.preroll.forEach(function (b) {
+            try { S.ws.send(b); } catch (err) {} });
+          S.preroll = [];
+        }
         if (!S.ws || !S.wsReady) return;
         var pcm = downsampleToPcm16(samples, S.audioCtx.sampleRate);
+        if (S.speaking || S.playing) {
+          /* jangan kirim PCM saat agent bicara: server mendengar gema
+             sapaan sendiri dan memicu giliran hantu. Simpan preroll saja. */
+          S.preroll.push(pcm.buffer.slice(0));
+          if (S.preroll.length > 6) S.preroll.shift();
+          return;
+        }
         S.sendBuf.push(pcm);
         var total = 0, i;
         for (i = 0; i < S.sendBuf.length; i++) total += S.sendBuf[i].length;
@@ -438,7 +523,7 @@
       if (S.processor) { try { S.processor.onaudioprocess = null; S.processor.disconnect(); } catch (e) {} S.processor = null; }
       if (S.source) { try { S.source.disconnect(); } catch (e) {} S.source = null; }
       if (S.stream) { S.stream.getTracks().forEach(function (t) { t.stop(); }); S.stream = null; }
-      if (S.audioCtx) { S.audioCtx.close().catch(function () {}); S.audioCtx = null; }
+      /* audioCtx tetap hidup untuk playback; ditutup di endSession */
       S.sendBuf = [];
     }
 
@@ -456,6 +541,11 @@
         opened = true; clearTimeout(openTimer);
         S.wsReady = true; S.wsRetries = 0; touch();
         ws.send(JSON.stringify({ type: 'start', lang: LANG, visitor: visitorId() }));
+        clearTimeout(S.greetTimer);
+        S.greetTimer = setTimeout(function () {
+          /* greeting tidak datang 5 dtk: jangan membisu, sambung ulang */
+          if (S.active && !S.greeted) { try { ws.close(); } catch (e) {} }
+        }, 5000);
       };
       ws.onmessage = function (ev) {
         if (!S.active) return;
@@ -464,7 +554,8 @@
         if (j.type === 'greeting') {
           S.session = j.session; S.greeted = true;
           if (j.lang && j.lang !== LANG) { LANG = j.lang; applyLang(); }
-          enqueueAudio(j.audio_mp3_b64, j.text);
+          clearTimeout(S.greetTimer);
+          enqueueAudio(j.audio_mp3_b64, j.text, true);
         } else if (j.type === 'speech_start') {
           if (!S.speaking) { setState('dengar', T().listening); }
         } else if (j.type === 'partial') {
@@ -522,6 +613,7 @@
       S.leadStage = null; S.ending = false; S.greeted = false; S.wsRetries = 0; touch();
       fab.dataset.on = '1'; fabLabel.textContent = LANG === 'en' ? 'Voice session active' : 'Sesi suara aktif';
       hist.innerHTML = '';
+      unlockAudio(); /* SINKRON dalam gestur klik, sebelum izin mic/WS */
       setState('pikir', T().micWait);
       cap.textContent = T().micHint;
       S.timer = setInterval(checkLimits, 1000);
@@ -556,7 +648,12 @@
     global.addEventListener('storage', function (e) { if (e.key === 'neugi-ship-lang') { LANG = siteLang(); applyLang(); } });
     fab.addEventListener('click', startSession);
     retryBtn.addEventListener('click', startSession);
-    panel.querySelector('.fd-orb').addEventListener('click', function () { if (S.active && S.speaking) bargeIn(); });
+    panel.querySelector('.fd-orb').addEventListener('click', function () {
+      unlockAudio();
+      if (replayBlocked()) return;
+      if (S.active && S.speaking) bargeIn();
+    });
+    panel.addEventListener('click', function () { unlockAudio(); replayBlocked(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.active && S.speaking) bargeIn(); });
     cutBtn.addEventListener('click', function () { if (S.active) bargeIn(); });
     endBtn.addEventListener('click', function () {
