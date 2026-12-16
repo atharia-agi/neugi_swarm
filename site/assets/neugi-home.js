@@ -32,8 +32,8 @@ const FAQ=[
   id_a:"Lewat pemisahan tugas yang ketat antar agen, audit berkala, gerbang persetujuan untuk tindakan berisiko, dan prinsip local-first. Klaim hasil kerja harus punya bukti yang bisa diperiksa, bukan sekadar laporan agen.",
   en_a:"Through strict separation of duties between agents, periodic audits, approval gates for risky actions, and the local-first principle. Claims of finished work must carry checkable evidence, not just an agent report."},
  {id_q:"Bagaimana cara berkolaborasi dengan NeuGI?",en_q:"How can I collaborate with NeuGI?",
-  id_a:'Kami terbuka untuk kolaborasi riset dan diskusi. Hubungi founder lewat <a href="mailto:rangga@neugi.com">rangga@neugi.com</a> atau Instagram <a href="https://www.instagram.com/rangga.p.h">@rangga.p.h</a>.',
-  en_a:'We are open to research collaboration and discussion. Contact the founder via <a href="mailto:rangga@neugi.com">rangga@neugi.com</a> or Instagram <a href="https://www.instagram.com/rangga.p.h">@rangga.p.h</a>.'}];
+  id_a:'Kami terbuka untuk kolaborasi riset dan diskusi. Hubungi founder lewat <a href="mailto:rangga@neugi.com">rangga@neugi.com</a> atau media sosial <a href="https://www.instagram.com/rangga.p.h">@rangga.p.h</a>.',
+  en_a:'We are open to research collaboration and discussion. Contact the founder via <a href="mailto:rangga@neugi.com">rangga@neugi.com</a> or social media <a href="https://www.instagram.com/rangga.p.h">@rangga.p.h</a>.'}];
 const T={
 id:{tagline:"Laboratorium Riset AI",nav_kantor:"Kantor 3D",nav_riset:"Riset",nav_proyek:"Proyek",nav_tentang:"Tentang",nav_arsip:"Arsip",nav_tamu:"Buku Tamu",
 h1:'Kecerdasan Otonom Generasi Baru, <span class="hl">Sepenuhnya dalam Kendali Anda.</span>',
@@ -53,10 +53,10 @@ about_p:"NEUGI (Neu General Intelligence) didirikan oleh Rangga Prayoga Hermawan
 callout:"Didirikan 2025 · Solo founder · SMAR Zero 3,46 GB · SWARAI · DigiDam · webiz.id",
 link_email:"Hubungi lewat email (rangga@neugi.com)",
 prog_h:"Program dan keanggotaan",prog_sub:"Hanya program yang sudah resmi diterima. Klaim mengikuti bukti, bukan sebaliknya.",
-prog_aws:"NeuGI diterima di AWS Activate jalur Founders untuk startup AI.",prog_aws_proof:"Disetujui Desember 2026",
-prog_sparcle:"Atharia tercatat di Hall of Fame keamanan Sparcle untuk temuan pada ekstensi Boltex 1.0.66.",prog_sparcle_proof:"Lihat Hall of Fame",
+prog_aws:"NeuGI diterima di program startup cloud jalur Founders untuk startup AI.",prog_aws_proof:"Disetujui Desember 2026",
+prog_sparcle:"Atharia tercatat di Hall of Fame keamanan untuk temuan pada ekstensi peramban.",prog_sparcle_proof:"Lihat Hall of Fame",
 prog_hf:"Model NeuGI terbit publik: SMAR Zero, SWARAI, dan SWARAI ASR.",prog_hf_proof:"Lihat model publik",
-prog_amp:"NeuGI memakai Amplitude Startup Plan untuk analitik produk.",prog_amp_proof:"Aktif sejak Desember 2026",
+prog_amp:"NeuGI memakai paket startup analitik produk.",prog_amp_proof:"Aktif sejak Desember 2026",
 founder_p:"Peneliti independen di balik SMAR dan NeuGI."},
 en:{tagline:"AI Research Laboratory",nav_kantor:"3D Office",nav_riset:"Research",nav_proyek:"Projects",nav_tentang:"About",nav_arsip:"Archive",nav_tamu:"Guestbook",
 h1:'Next-Generation Autonomous Intelligence, <span class="hl">Fully Under Your Control.</span>',
@@ -76,10 +76,10 @@ about_p:"NEUGI (Neu General Intelligence) was founded by Rangga Prayoga Hermawan
 callout:"Founded 2025 · Solo founder · SMAR Zero 3.46 GB · SWARAI · DigiDam · webiz.id",
 link_email:"Contact by email (rangga@neugi.com)",
 prog_h:"Programs and memberships",prog_sub:"Only programs officially accepted. Claims follow proof, never the reverse.",
-prog_aws:"NeuGI is accepted into AWS Activate on the Founders track for AI startups.",prog_aws_proof:"Approved December 2026",
-prog_sparcle:"Atharia is listed in the Sparcle security Hall of Fame for a finding in Boltex extension 1.0.66.",prog_sparcle_proof:"View the Hall of Fame",
+prog_aws:"NeuGI is accepted into a cloud startup program on the Founders track for AI startups.",prog_aws_proof:"Approved December 2026",
+prog_sparcle:"Atharia is listed in a security Hall of Fame for a finding in a browser extension.",prog_sparcle_proof:"View the Hall of Fame",
 prog_hf:"NeuGI models are published in public: SMAR Zero, SWARAI, and SWARAI ASR.",prog_hf_proof:"View public models",
-prog_amp:"NeuGI runs on the Amplitude Startup Plan for product analytics.",prog_amp_proof:"Active since December 2026",
+prog_amp:"NeuGI runs on a startup plan for product analytics.",prog_amp_proof:"Active since December 2026",
 founder_p:"Independent researcher behind SMAR and NeuGI."}};
 let lang=localStorage.getItem("neugi-ship-lang")||"en";
 let theme=localStorage.getItem("neugi-ship-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
