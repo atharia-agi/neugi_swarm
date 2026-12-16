@@ -112,58 +112,58 @@
     ':root{--fd-bg:#101210;--fd-panel:#141614;--fd-panel2:#1b1e1b;--fd-line:#2a2f2a;',
     '--fd-text:#eef2ee;--fd-muted:#9aa79b;--fd-accent:#8df504;--fd-on-accent:#101503;',
     '--fd-font:"Avenir Next","Segoe UI",system-ui,sans-serif}',
-    '#fd-fab{position:fixed;right:22px;bottom:22px;z-index:9999;display:flex;align-items:center;gap:10px;',
-    'background:var(--fd-accent);color:var(--fd-on-accent);border:0;border-radius:999px;padding:15px 20px;',
-    'font:600 15px var(--fd-font);cursor:pointer;box-shadow:0 14px 34px rgb(0 0 0/.45);',
+    '#fd-fab{position:fixed;right:26px;bottom:26px;z-index:9999;display:flex;align-items:center;gap:12px;',
+    'background:var(--fd-accent);color:var(--fd-on-accent);border:0;border-radius:999px;padding:18px 24px;',
+    'font:600 18px var(--fd-font);cursor:pointer;box-shadow:0 14px 34px rgb(0 0 0/.45);',
     'transition:transform .18s ease,opacity .18s ease}',
     '#fd-fab:hover{transform:translateY(-2px)}',
     '#fd-fab:focus-visible,#fd-panel button:focus-visible{outline:2px solid var(--fd-accent);outline-offset:3px}',
-    '#fd-fab svg{width:20px;height:20px;flex:none}',
+    '#fd-fab svg{width:24px;height:24px;flex:none}',
     '#fd-fab[data-on="1"]{background:var(--fd-panel2);color:var(--fd-accent);border:1px solid var(--fd-accent)}',
-    '#fd-panel{position:fixed;right:22px;bottom:92px;z-index:9999;width:min(340px,78vw);',
-    'background:var(--fd-panel);color:var(--fd-text);border:1px solid var(--fd-line);border-radius:18px;',
-    'padding:20px;font-family:var(--fd-font);box-shadow:0 24px 60px rgb(0 0 0/.55);',
+    '#fd-panel{position:fixed;right:26px;bottom:110px;z-index:9999;width:min(408px,86vw);',
+    'background:var(--fd-panel);color:var(--fd-text);border:1px solid var(--fd-line);border-radius:22px;',
+    'padding:24px;font-family:var(--fd-font);box-shadow:0 24px 60px rgb(0 0 0/.55);',
     'opacity:0;transform:translateY(10px) scale(.98);pointer-events:none;',
     'transition:transform .2s ease,opacity .2s ease}',
     '#fd-panel.open{opacity:1;transform:none;pointer-events:auto}',
-    '#fd-panel .fd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}',
-    '#fd-panel h2{margin:0;font-size:18px}',
-    '#fd-panel .fd-sub{color:var(--fd-muted);font-size:13px;margin:4px 0 0}',
+    '#fd-panel .fd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}',
+    '#fd-panel h2{margin:0;font-size:22px}',
+    '#fd-panel .fd-sub{color:var(--fd-muted);font-size:16px;margin:5px 0 0}',
     '#fd-close{background:none;border:1px solid var(--fd-line);color:var(--fd-text);border-radius:999px;',
-    'width:34px;height:34px;cursor:pointer;font-size:16px;flex:none}',
-    '.fd-orb{width:72px;height:72px;margin:16px auto 10px;border-radius:50%;border:2px solid var(--fd-accent);',
+    'width:41px;height:41px;cursor:pointer;font-size:19px;flex:none}',
+    '.fd-orb{width:86px;height:86px;margin:19px auto 12px;border-radius:50%;border:2px solid var(--fd-accent);',
     'display:grid;place-items:center;color:var(--fd-accent)}',
-    '.fd-orb svg{width:38px;height:38px}',
+    '.fd-orb svg{width:46px;height:46px}',
     '#fd-panel[data-state="dengar"] .fd-orb{animation:fd-pulse 1.2s ease-in-out infinite}',
     '#fd-panel[data-state="bicara"] .fd-orb{background:var(--fd-accent);color:var(--fd-on-accent)}',
     '@keyframes fd-pulse{50%{transform:scale(1.07)}}',
     '#fd-status{text-align:center;font-weight:600;margin:0;transition:opacity .18s ease,transform .18s ease}',
     '.fd-turn{animation:fd-in .22s ease both}@keyframes fd-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}',
     '#fd-panel[data-state="pikir"] .fd-orb{animation:fd-pulse 1s ease-in-out infinite}',
-    '#fd-history{max-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin:14px 0 4px;padding-right:2px}',
+    '#fd-history{max-height:204px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin:17px 0 5px;padding-right:2px}',
     '#fd-history:empty{display:none}',
-    '.fd-turn{font-size:13.5px;line-height:1.45;padding:9px 12px;border-radius:12px;max-width:88%}',
+    '.fd-turn{font-size:16px;line-height:1.45;padding:11px 14px;border-radius:14px;max-width:88%}',
     '.fd-turn.me{align-self:flex-end;background:var(--fd-panel2);border:1px solid var(--fd-line)}',
     '.fd-turn.agent{align-self:flex-start;border:1px solid var(--fd-line)}',
-    '.fd-turn b{display:block;font-size:11px;color:var(--fd-muted);font-weight:600;margin-bottom:2px}',
-    '#fd-caption{text-align:center;color:var(--fd-muted);font-size:14px;line-height:1.5;min-height:42px;margin:8px 0 16px}',
-    '.fd-row{display:flex;gap:10px}',
-    '.fd-row button{flex:1;border-radius:999px;padding:13px 10px;font:600 14px var(--fd-font);cursor:pointer;',
+    '.fd-turn b{display:block;font-size:13px;color:var(--fd-muted);font-weight:600;margin-bottom:2px}',
+    '#fd-caption{text-align:center;color:var(--fd-muted);font-size:17px;line-height:1.5;min-height:50px;margin:10px 0 19px}',
+    '.fd-row{display:flex;gap:12px}',
+    '.fd-row button{flex:1;border-radius:999px;padding:16px 12px;font:600 17px var(--fd-font);cursor:pointer;',
     'transition:transform .15s ease,opacity .15s ease}',
     '#fd-cut{background:none;color:var(--fd-text);border:1px solid var(--fd-line)}',
     '#fd-end{background:var(--fd-accent);color:var(--fd-on-accent);border:0}',
     '.fd-row button:disabled{opacity:.4;cursor:default}',
-    '.fd-disclaimer{color:var(--fd-muted);font-size:11.5px;line-height:1.5;margin:14px 0 0;text-align:center}',
+    '.fd-disclaimer{color:var(--fd-muted);font-size:14px;line-height:1.5;margin:17px 0 0;text-align:center}',
     /* mobile: popup ringkas, tidak menutupi layar, teks kecil */
-    '@media (max-width:640px){#fd-fab{right:10px;bottom:10px;padding:10px 13px;font-size:13px;gap:7px}#fd-fab svg{width:17px;height:17px}',
-    '#fd-panel{right:8px;bottom:60px;width:min(238px,68vw);padding:8px 9px;border-radius:12px}',
-    '#fd-panel h2{font-size:13px}#fd-panel .fd-sub{font-size:10px;margin-top:2px}',
-    '.fd-orb{width:27px;height:27px;margin:4px auto 3px}.fd-orb svg{width:15px;height:15px}',
-    '#fd-status{font-size:11px}#fd-history{max-height:46px;overflow-y:auto;margin:4px 0 2px}',
-    '.fd-turn{font-size:11px;padding:5px 8px}.fd-turn b{font-size:9px}',
-    '#fd-caption{font-size:10.5px;min-height:0;margin:3px 0 5px;line-height:1.35}',
-    '.fd-row button{padding:8px 6px;font-size:12px}#fd-close{width:26px;height:26px;font-size:13px}',
-    '.fd-disclaimer{font-size:8.5px;line-height:1.3;margin:5px 0 0}}',
+    '@media (max-width:640px){#fd-fab{right:12px;bottom:12px;padding:12px 16px;font-size:16px;gap:8px}#fd-fab svg{width:20px;height:20px}',
+    '#fd-panel{right:10px;bottom:72px;width:min(286px,82vw);padding:10px 11px;border-radius:14px}',
+    '#fd-panel h2{font-size:16px}#fd-panel .fd-sub{font-size:12px;margin-top:2px}',
+    '.fd-orb{width:32px;height:32px;margin:5px auto 4px}.fd-orb svg{width:18px;height:18px}',
+    '#fd-status{font-size:13px}#fd-history{max-height:72px;overflow-y:auto;margin:5px 0 2px}',
+    '.fd-turn{font-size:13px;padding:6px 10px}.fd-turn b{font-size:11px}',
+    '#fd-caption{font-size:13px;min-height:0;margin:4px 0 6px;line-height:1.35}',
+    '.fd-row button{padding:10px 7px;font-size:14px}#fd-close{width:31px;height:31px;font-size:16px}',
+    '.fd-disclaimer{font-size:10px;line-height:1.3;margin:6px 0 0}}',
     '@media (prefers-reduced-motion:reduce){#fd-fab,#fd-panel,.fd-row button,#fd-status,.fd-turn,.fd-orb{animation:none;transition:none}}'
   ].join('');
 
@@ -262,7 +262,7 @@
               thinking: false, audio: null, queue: [], playing: false,
               leadStage: null, ending: false, userTurnEl: null,
               barge: createBargeIn({}), sendBuf: [], playSource: null,
-              blockedItem: null, playStartedAt: 0, lastFrameAt: 0,
+              blockedItem: null, playStartedAt: 0, lastFrameAt: 0, greetingDone: false,
               greetTimer: 0, preroll: [] };
 
     function addTurn(who, text) {
@@ -318,7 +318,7 @@
     }
     function pumpQueue() {
       if (S.playing || S.blockedItem || !S.queue.length) {
-        if (!S.queue.length && !S.playing && !S.blockedItem && S.active && !S.thinking) {
+        if (!S.queue.length && !S.playing && !S.blockedItem && S.active && !S.thinking && S.greetingDone) {
           S.speaking = false; setState('dengar', T().listening); cap.textContent = T().ask;
         }
         return;
@@ -330,9 +330,10 @@
         var shown = redactClient(item.text, LANG, false);
         addTurn('SWARAI Agent', shown); cap.textContent = shown;
       }
-      var done = false;
+      var done = false, started = false;
       var finish = function () {
         if (done) return; done = true;
+        if (item.greeting) S.greetingDone = true;
         S.playing = false; S.playSource = null; touch(); pumpQueue();
       };
       var blocked = function () {
@@ -353,7 +354,7 @@
           var src = ctx.createBufferSource();
           src.buffer = audioBuf; src.connect(ctx.destination);
           S.playSource = src; src.onended = finish;
-          try { src.start(0); } catch (e) { blocked(); }
+          try { src.start(0); started = true; } catch (e) { blocked(); }
         }, function () { blocked(); });
       };
       if (ctx && item.b64) {
@@ -367,8 +368,12 @@
         if (!S.audio) { S.audio = new Audio(); S.audio.preload = 'auto'; }
         S.audio.onended = finish; S.audio.onerror = blocked;
         S.audio.src = item.src;
-        var pr = S.audio.play(); if (pr && pr.catch) pr.catch(blocked);
+        var pr = S.audio.play(); started = true; if (pr && pr.catch) pr.catch(blocked);
       } else { finish(); return; }
+      /* Brave: resume()/decodeAudioData bisa menggantung tanpa error dan
+         tanpa bunyi. Bila playback belum mulai 2,5 dtk, nyatakan blocked
+         dengan caption ketuk orb, jangan status mendengarkan membisu. */
+      setTimeout(function () { if (!done && !started) blocked(); }, 2500);
       setTimeout(function () { if (!S.blockedItem) finish(); }, 45000);
     }
     function replayBlocked() {
@@ -408,6 +413,7 @@
     }
     function bargeIn() {
       if (!S.active) return;
+      S.greetingDone = true;
       stopSpeech(); touch();
       if (S.ws && S.wsReady) { try { S.ws.send(JSON.stringify({ type: 'interrupt' })); } catch (e) {} }
       setState('dengar', T().listening); cap.textContent = T().ask;
@@ -462,6 +468,7 @@
       }
       if (S.stream && S.lastFrameAt && Date.now() - S.lastFrameAt > 3000
           && S.audioCtx && S.audioCtx.state !== 'running' && !S.blockedItem) {
+        setState('dengar', LANG === 'en' ? 'Tap the orb to enable sound' : 'Ketuk orb untuk menyalakan suara');
         cap.textContent = LANG === 'en'
           ? 'Audio is paused by the browser. Tap the orb to resume listening.'
           : 'Audio ditahan browser. Ketuk orb untuk lanjut mendengarkan.';
@@ -476,6 +483,7 @@
       if (!S.audioCtx) unlockAudio(); /* normalnya sudah dibuat di klik */
       if (!S.audioCtx) return;
       if (S.audioCtx.resume) S.audioCtx.resume().catch(function () {});
+      S.lastFrameAt = Date.now(); /* watchdog frame: ctx suspended = nol frame */
       S.source = S.audioCtx.createMediaStreamSource(stream);
       S.processor = S.audioCtx.createScriptProcessor(4096, 1, 1);
       var mute = S.audioCtx.createGain(); mute.gain.value = 0;
@@ -557,7 +565,7 @@
           clearTimeout(S.greetTimer);
           enqueueAudio(j.audio_mp3_b64, j.text, true);
         } else if (j.type === 'speech_start') {
-          if (!S.speaking) { setState('dengar', T().listening); }
+          if (!S.speaking && S.greetingDone) { setState('dengar', T().listening); }
         } else if (j.type === 'partial') {
           if (j.text) cap.textContent = redactClient(j.text, LANG, true);
         } else if (j.type === 'heard') {
@@ -573,7 +581,7 @@
           if (j.lang && j.lang !== LANG) { LANG = j.lang; applyLang(); }
           S.leadStage = (j.lead && j.lead.stage) ? j.lead.stage : null;
           if (j.done) { S.ending = true; endAfterSpeech('server-done'); }
-          else if (!S.speaking && !S.queue.length) { setState('dengar', T().listening); cap.textContent = T().ask; }
+          else if (!S.speaking && !S.queue.length && S.greetingDone) { setState('dengar', T().listening); cap.textContent = T().ask; }
         } else if (j.type === 'error') {
           S.thinking = false;
           cap.textContent = T().conn;
@@ -610,7 +618,7 @@
       }
       retryBtn.hidden = true; cutBtn.hidden = false; endBtn.textContent = T().end;
       S.active = true; S.turns = 0; S.startedAt = Date.now();
-      S.leadStage = null; S.ending = false; S.greeted = false; S.wsRetries = 0; touch();
+      S.leadStage = null; S.ending = false; S.greeted = false; S.greetingDone = false; S.wsRetries = 0; touch();
       fab.dataset.on = '1'; fabLabel.textContent = LANG === 'en' ? 'Voice session active' : 'Sesi suara aktif';
       hist.innerHTML = '';
       unlockAudio(); /* SINKRON dalam gestur klik, sebelum izin mic/WS */
@@ -627,7 +635,12 @@
         if (!S.active) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
         S.stream = stream; touch();
         startCapture(stream);
-        if (!S.speaking) { setState('dengar', T().listening); cap.textContent = T().ask; }
+        unlockAudio(); /* izin mikrofon baru diberikan: kesempatan unlock Brave */
+        if (S.blockedItem) replayBlocked();
+        if (!S.greetingDone) {
+          /* greeting belum diputar: JANGAN status mendengarkan */
+          if (!S.blockedItem) setState('pikir', T().connecting);
+        } else if (!S.speaking) { setState('dengar', T().listening); cap.textContent = T().ask; }
       }).catch(function (err) {
         if (!S.active) return;
         if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) micDenied();
