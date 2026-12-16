@@ -31,7 +31,17 @@
       expired: function (now) { return shouldExpireIdle(last, now, idleMs); }
     };
   }
-  var pure = { LIMITS: LIMITS, shouldExpireIdle: shouldExpireIdle,
+  function detectLang(text, fallback) {
+    var t = ' ' + String(text || '').toLowerCase().replace(/[^a-z\s]/g, ' ') + ' ';
+    var idWords = [' saya ',' kamu ',' apa ',' berapa ',' harga ',' tolong ',' mau ',' bisa ',' tidak ',' yang ',' dan ',' untuk ',' dengan ',' ini ',' itu ',' halo ',' terima ',' kasih ',' layanan ',' riset ',' model ',' siapa ',' bagaimana ',' kapan ',' dimana ',' apakah ',' ingin ',' butuh ',' jelaskan '];
+    var enWords = [' i ',' you ',' what ',' how ',' much ',' price ',' please ',' want ',' can ',' the ',' and ',' for ',' with ',' this ',' that ',' hello ',' thank ',' service ',' services ',' research ',' model ',' who ',' when ',' where ',' is ',' are ',' tell ',' explain ',' about ',' your '];
+    var id = 0, en = 0, i;
+    for (i = 0; i < idWords.length; i++) if (t.indexOf(idWords[i]) >= 0) id++;
+    for (i = 0; i < enWords.length; i++) if (t.indexOf(enWords[i]) >= 0) en++;
+    if (id === en) return fallback || 'id';
+    return id > en ? 'id' : 'en';
+  }
+  var pure = { LIMITS: LIMITS, detectLang: detectLang, shouldExpireIdle: shouldExpireIdle,
                sessionCapReached: sessionCapReached, createIdleGuard: createIdleGuard };
   if (typeof module !== 'undefined' && module.exports) { module.exports = pure; }
   if (typeof document === 'undefined') return;
@@ -85,14 +95,14 @@
     '.fd-disclaimer{color:var(--fd-muted);font-size:11.5px;line-height:1.5;margin:14px 0 0;text-align:center}',
     /* mobile: popup ringkas, tidak menutupi layar, teks kecil */
     '@media (max-width:640px){#fd-fab{right:10px;bottom:10px;padding:10px 13px;font-size:13px;gap:7px}#fd-fab svg{width:17px;height:17px}',
-    '#fd-panel{right:10px;bottom:68px;width:min(272px,72vw);padding:10px 11px;border-radius:13px}',
+    '#fd-panel{right:8px;bottom:60px;width:min(238px,68vw);padding:8px 9px;border-radius:12px}',
     '#fd-panel h2{font-size:13px}#fd-panel .fd-sub{font-size:10px;margin-top:2px}',
-    '.fd-orb{width:34px;height:34px;margin:6px auto 4px}.fd-orb svg{width:19px;height:19px}',
-    '#fd-status{font-size:12px}#fd-history{max-height:64px;overflow-y:auto;margin:6px 0 2px}',
+    '.fd-orb{width:27px;height:27px;margin:4px auto 3px}.fd-orb svg{width:15px;height:15px}',
+    '#fd-status{font-size:11px}#fd-history{max-height:46px;overflow-y:auto;margin:4px 0 2px}',
     '.fd-turn{font-size:11px;padding:5px 8px}.fd-turn b{font-size:9px}',
-    '#fd-caption{font-size:11px;min-height:0;margin:4px 0 7px;line-height:1.4}',
+    '#fd-caption{font-size:10.5px;min-height:0;margin:3px 0 5px;line-height:1.35}',
     '.fd-row button{padding:8px 6px;font-size:12px}#fd-close{width:26px;height:26px;font-size:13px}',
-    '.fd-disclaimer{font-size:9.5px;line-height:1.35;margin:7px 0 0}}',
+    '.fd-disclaimer{font-size:8.5px;line-height:1.3;margin:5px 0 0}}',
     '@media (prefers-reduced-motion:reduce){#fd-fab,#fd-panel,.fd-row button,#fd-status,.fd-turn,.fd-orb{animation:none;transition:none}}'
   ].join('');
 
@@ -120,10 +130,10 @@
 
     var panel = document.createElement('section');
     panel.id = 'fd-panel'; panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-label', 'Frontdesk suara NeuGI');
+    panel.setAttribute('aria-label', 'NeuGI Agent');
     panel.dataset.state = 'siap';
     panel.innerHTML =
-      '<div class="fd-head"><div><h2>Frontdesk NeuGI</h2>' +
+      '<div class="fd-head"><div><h2>NeuGI Agent</h2>' +
       '<p class="fd-sub">Suara sintetik anonim · sesi demo 3 menit</p></div>' +
       '<button id="fd-close" type="button" aria-label="Tutup panel">×</button></div>' +
       '<div class="fd-orb">' + WAVE_SVG + '</div>' +
@@ -155,7 +165,7 @@
         speaking: 'NeuGI bicara', listening: 'Mendengarkan, silakan bicara',
         thinking: 'NeuGI berpikir', ask: 'Tanya soal riset, model, layanan, atau harga.',
         you: 'Kamu', end: 'Akhiri sesi', close: 'Tutup', cut: 'Potong', retry: 'Coba lagi',
-        greet: 'Halo, saya frontdesk NeuGI. Suara saya sintetik. Tanya soal riset, model, layanan, atau harga ya.',
+        greet: 'Halo, saya NeuGI Agent. Suara saya sintetik. Tanya soal riset, model, layanan, atau harga ya.',
         greetAudio: 'sapa', conn: 'Koneksi demo terganggu. Coba tanya lagi ya.', connAudio: 'koneksi',
         hearFail: 'Maaf, saya belum bisa mendengar di browser ini. Coba muat ulang halaman, atau pakai browser lain ya.',
         hearFailAudio: 'dengar-gagal', ended: 'Sesi berakhir',
@@ -166,7 +176,7 @@
         speaking: 'NeuGI is speaking', listening: 'Listening, please speak',
         thinking: 'NeuGI is thinking', ask: 'Ask about research, models, services, or pricing.',
         you: 'You', end: 'End session', close: 'Close', cut: 'Interrupt', retry: 'Try again',
-        greet: 'Hello, I am the NeuGI frontdesk. My voice is synthetic. Ask about research, models, services, or pricing.',
+        greet: 'Hello, I am the NeuGI Agent. My voice is synthetic. Ask about research, models, services, or pricing.',
         greetAudio: 'en-sapa', conn: 'Demo connection interrupted. Please ask again.', connAudio: 'en-koneksi',
         hearFail: 'Sorry, I cannot hear you in this browser yet. Reload the page, or use another browser.',
         hearFailAudio: 'en-dengar-gagal', ended: 'Session ended',
@@ -444,7 +454,8 @@
     /* KB lokal cermin server: jawaban audio cache instan tanpa roundtrip,
        giliran tetap disinkronkan ke server di latar untuk pagar sesi. */
     var LOCAL_KB=[
-      ['neugi-apa',['neugi itu apa','neugi apa','laboratorium','lab riset'],'NeuGI adalah laboratorium riset AI. Fokusnya model bahasa dan suara Bahasa Indonesia, arsitektur agent, dan produk yang bisa dipasang lokal privat. Detail risetnya ada di halaman riset neugi.com.','NeuGI is an AI research laboratory. It focuses on Indonesian language and voice models, agent architecture, and products that can run locally and privately. Research details are on the neugi.com research page.'],
+      ['identitas',['siapa kamu','siapa anda','kamu siapa','model apa','model ai apa','pakai model','dibuat oleh siapa','who are you','what model','your name','nama kamu','model bahasa apa','llm apa','base model','underlying model','siapa yang membuat','siapa pembuat','provider apa','penyedia apa','perusahaan apa','trained by','developed by','are you chatgpt','kamu chatgpt'],'Saya NeuGI Agent, suara sintetik anonim dari laboratorium riset AI NeuGI di neugi.com. Saya membantu soal riset, model, layanan, dan harga.','I am the NeuGI Agent, an anonymous synthetic voice from the NeuGI AI research laboratory at neugi.com. I help with research, models, services, and pricing.'],
+      ['neugi-apa',['neugi.com','neugi dot com','newg','niugi','neugi itu apa','neugi apa','laboratorium','lab riset','website ini','situs ini','web ini'],'NeuGI adalah laboratorium riset AI. Fokusnya model bahasa dan suara Bahasa Indonesia, arsitektur agent, dan produk yang bisa dipasang lokal privat. Detail risetnya ada di halaman riset neugi.com.','NeuGI is an AI research laboratory. It focuses on Indonesian language and voice models, agent architecture, and products that can run locally and privately. Research details are on the neugi.com research page.'],
       ['smar-zero',['smar zero','model smar','smar'],'SMAR Zero adalah model bahasa Bahasa Indonesia riset tim neugi.com, tersedia di halaman Models. SMAR Atom adalah varian kecil satu file untuk orkestrasi agent lokal di perangkat terbatas.','SMAR Zero is an Indonesian language model by the neugi.com research team, available on the Models page. SMAR Atom is the small single file variant for local agent orchestration on limited devices.'],
       ['swarai',['swarai','model suara','suara ai'],'SWARAI adalah model suara Bahasa Indonesia riset tim neugi.com, termasuk SWARAI ASR untuk pengenalan suara dan suara sintetik untuk antarmuka bicara. Suara yang kamu dengar di demo ini sintetik, bukan orang asli.','SWARAI is an Indonesian voice model by the neugi.com research team, including SWARAI ASR for speech recognition and synthetic voices for voice interfaces. The voice you hear in this demo is synthetic, not a real person.'],
       ['frontdesk',['frontdesk','tombol suara','demo ini','call center'],'Ini demo frontdesk suara NeuGI: arsitektur full duplex dengan knowledge base dinamis dari isi web, jadi jawabannya mengikuti data terbaru lab. Versi pelanggan dipasang lokal privat di mesin mereka.','This is the NeuGI voice frontdesk demo: a full duplex architecture with a dynamic knowledge base from the website, so answers follow the latest lab data. The customer version runs locally and privately on their machines.'],
@@ -466,6 +477,8 @@
       if (!S.active || S.thinking) return;
       if (S.rec) { try { S.rec.onend = null; S.rec.stop(); } catch (e) {} }
       S.turns++; touch();
+      var detected = detectLang(q, LANG);
+      if (detected !== LANG) { LANG = detected; applyLang(); }
       addTurn(T().you, q);
       var hit=localKb(q);
       if (hit && !/(password|kata sandi|otp|kode verifikasi|rekening|kartu kredit|ktp|nik)/i.test(q)) {
@@ -495,7 +508,7 @@
           var lines=buf.split('\n'); buf=lines.pop();
           lines.forEach(function(line){ if(!line.trim())return; var j; try{j=JSON.parse(line);}catch(e){return;}
             if(j.session)S.session=j.session;
-            if(j.type==='sentence'&&j.text){ queue.push(j.text); pump(); }
+            if(j.type==='sentence'&&j.text){ if(new RegExp(['sol'+'ar','up'+'stage','ki'+'lo','gr'+'oq','open'+'ai','chat'+'gpt','cla'+'ude','gem'+'ini','lla'+'ma','qw'+'en','mist'+'ral','nem'+'otron'].join('|'),'i').test(j.text)) j.text=(LANG==='en'?'I am the NeuGI Agent, an anonymous synthetic voice from the NeuGI AI research laboratory at neugi.com.':'Saya NeuGI Agent, suara sintetik anonim dari laboratorium riset AI NeuGI di neugi.com.'); queue.push(j.text); pump(); }
             if(j.type==='final'&&j.text&&!spoken&&!queue.length){ queue.push(j.text); pump(); }
             if(j.done) S._serverDone=true;
           });

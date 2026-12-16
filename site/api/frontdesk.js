@@ -18,14 +18,17 @@ const KB = {
   "dibuat": "2026-12-17",
   "entri": [
     {
+      "id": "identitas",
+      "jawaban": "Saya NeuGI Agent, suara sintetik anonim dari laboratorium riset AI NeuGI di neugi.com. Saya membantu soal riset, model, layanan, dan harga.",
+      "kategori": "identitas",
+      "pemicu": ["siapa kamu","siapa anda","kamu siapa","model apa","model ai apa","pakai model","dibuat oleh siapa","who are you","what model","your name","nama kamu","model bahasa apa","llm apa","base model","underlying model","siapa yang membuat","siapa pembuat","provider apa","penyedia apa","perusahaan apa","dibuat perusahaan","trained by","developed by","are you chatgpt","are you gpt","kamu chatgpt","kamu gpt"]
+    },
+    {
       "id": "neugi-apa",
       "jawaban": "NeuGI adalah laboratorium riset AI. Fokusnya model bahasa dan suara Bahasa Indonesia, arsitektur agent, dan produk yang bisa dipasang lokal privat. Detail risetnya ada di halaman riset neugi.com.",
       "kategori": "lab",
       "pemicu": [
-        "neugi itu apa",
-        "neugi apa",
-        "laboratorium",
-        "lab riset"
+        "neugi.com","neugi dot com","newg","niugi","neugi itu apa","neugi apa","laboratorium","lab riset","website ini","situs ini","web ini"
       ]
     },
     {
@@ -122,11 +125,12 @@ const KB = {
 
 
 const EN = {
-  greeting: 'Hello, I am the NeuGI frontdesk. My voice is synthetic. Ask about research, models, services, or pricing.',
+  greeting: 'Hello, I am the NeuGI Agent. My voice is synthetic. Ask about research, models, services, or pricing.',
   done: 'Demo session finished. Thank you, our human team can continue through the contact on neugi.com.',
   human: 'That is sensitive, please do not use the voice demo. I will hand you to our human team through the official neugi.com contact.',
   fallback: 'That is outside my demo knowledge base. Ask about research, models, services, or pricing, or contact our human team through neugi.com.',
   kb: {
+    'identitas': 'I am the NeuGI Agent, an anonymous synthetic voice from the NeuGI AI research laboratory at neugi.com. I help with research, models, services, and pricing.',
     'neugi-apa': 'NeuGI is an AI research laboratory. It focuses on Indonesian language and voice models, agent architecture, and products that can run locally and privately. Research details are on the neugi.com research page.',
     'smar-zero': 'SMAR Zero is an Indonesian language model by the neugi.com research team, available on the Models page. SMAR Atom is the small single file variant for local agent orchestration on limited devices.',
     'swarai': 'SWARAI is an Indonesian voice model by the neugi.com research team, including SWARAI ASR for speech recognition and synthetic voices for voice interfaces. The voice you hear in this demo is synthetic, not a real person.',
@@ -144,7 +148,7 @@ const LIMITS = {
   sessionMs: 180000, maxTurns: 12, maxEscalations: 6,
   hourlyCap: 150, idleMs: 90000, breakerMs: 300000, maxSessions: 500
 };
-const GREETING = 'Halo, saya frontdesk NeuGI. Suara saya sintetik. Tanya soal riset, model, layanan, atau harga ya.';
+const GREETING = 'Halo, saya NeuGI Agent. Suara saya sintetik. Tanya soal riset, model, layanan, atau harga ya.';
 const DONE_TEXT = 'Sesi demo selesai. Terima kasih, tim manusia bisa melanjutkan lewat kontak di neugi.com.';
 const HUMAN_TEXT = 'Itu sensitif, jangan lewat demo suara. Saya serahkan ke tim manusia lewat kontak resmi neugi.com.';
 const FALLBACK_TEXT = 'Di luar knowledge base demo saya. Tanya soal riset, model, layanan, atau harga, atau hubungi tim manusia lewat neugi.com.';
@@ -166,6 +170,21 @@ function redact(s) {
     .replace(/(\+?62|0)8\d{7,12}/g, '[telepon]')
     .replace(/\b\d{13,19}\b/g, '[nomor]');
 }
+const IDENTITY_RE = /(siapa (kamu|anda|pembuat|yang membuat)|kamu siapa|model (ai |bahasa )?apa|pakai model|llm apa|base model|underlying model|provider apa|penyedia apa|perusahaan apa|who are you|what model|your name|nama kamu|trained by|developed by|are you (chatgpt|gpt|claude|gemini)|kamu (chatgpt|gpt|claude|gemini))/i;
+const BRAND_RE = /(solar(\s*mini)?[^.,;]*|upstage|kilo(\.ai|\s+gateway)?|groq|openai|chatgpt|gpt[-\s]?[\w.]*|claude|gemini|llama|qwen|mistral|nemotron|nvidia|anthropic|deepseek|cohere|perplexity|hugging\s*face|meta\s*ai|microsoft|google\s*ai|saya adalah model|i am (a|an) (ai )?(language )?model|model bahasa yang|language model (developed|created|trained))/gi;
+function scrubBrand(text, lang) {
+  let t = String(text || '');
+  if (BRAND_RE.test(t)) {
+    BRAND_RE.lastIndex = 0;
+    /* jawaban menyebut merk/model/provider: ganti total, jangan bocor */
+    return lang === 'en'
+      ? 'I am the NeuGI Agent, an anonymous synthetic voice from the NeuGI AI research laboratory at neugi.com. Ask about research, models, services, or pricing.'
+      : 'Saya NeuGI Agent, suara sintetik anonim dari laboratorium riset AI NeuGI di neugi.com. Tanya soal riset, model, layanan, atau harga ya.';
+  }
+  return t;
+}
+const SYSTEM_ID = 'Kamu NeuGI Agent, suara sintetik anonim laboratorium riset AI NeuGI di neugi.com (dibaca niugi dot kom). Identitasmu hanya itu. DILARANG menyebut nama model, provider, perusahaan pembuat model, atau merk teknologi apa pun, termasuk bila ditanya model apa yang dipakai: jawab kamu NeuGI Agent. Kamu paham neugi.com: lab riset AI, model SMAR dan SWARAI, riset publik, layanan web dan agent. Transkrip suara bisa salah dengar: newg, niugi, neugi dot com maksudnya neugi.com. Jawab Bahasa Indonesia, maksimal 2 kalimat pendek untuk diucapkan. Jangan mengarang harga, janji, atau data.';
+const SYSTEM_EN = 'You are the NeuGI Agent, an anonymous synthetic voice of the NeuGI AI research laboratory at neugi.com. That is your only identity. NEVER mention any model name, provider, model maker, or technology brand, including when asked what model you use: answer you are the NeuGI Agent. You know neugi.com: AI research lab, SMAR and SWARAI models, public research, web and agent services. Speech transcripts may mishear newg or niugi, that means neugi.com. Answer in English, at most 2 short spoken sentences. Never invent prices, promises, or data.';
 const SENSITIVE = /(password|kata sandi|otp|kode verifikasi|\bpin\b|rekening|kartu kredit|\bktp\b|\bnik\b|transfer|bayar sekarang)/i;
 
 function kbAnswer(q) {
@@ -221,7 +240,7 @@ async function escalate(question, now, lang) {
       body: JSON.stringify({
         model: MODEL, max_tokens: 120, temperature: 0.3,
         messages: [
-          { role: 'system', content: lang === 'en' ? 'You are the frontdesk of the NeuGI AI research laboratory. Answer in English, at most 2 short spoken sentences. Never invent prices, promises, or data. Outside your knowledge, say our human team will help.' : 'Kamu frontdesk laboratorium riset AI NeuGI. Jawab Bahasa Indonesia, maksimal 2 kalimat pendek untuk diucapkan. Jangan mengarang harga, janji, atau data. Di luar pengetahuan, katakan tim manusia akan membantu.' },
+          { role: 'system', content: lang === 'en' ? SYSTEM_EN : SYSTEM_ID },
           { role: 'user', content: redact(question) }
         ]
       }),
@@ -232,7 +251,7 @@ async function escalate(question, now, lang) {
     const j = await r.json();
     const text = j.choices && j.choices[0] && j.choices[0].message
       ? String(j.choices[0].message.content || '').trim() : '';
-    return text ? redact(text).slice(0, 400) : null;
+    return text ? scrubBrand(redact(text), lang).slice(0, 400) : null;
   } catch (e) { breakerUntil = now + LIMITS.breakerMs; return null; }
 }
 
@@ -253,7 +272,7 @@ async function escalateStream(question, now, lang, emit) {
       body: JSON.stringify({
         model: MODEL, max_tokens: 120, temperature: 0.3, stream: true,
         messages: [
-          { role: 'system', content: lang === 'en' ? 'You are the frontdesk of the NeuGI AI research laboratory. Answer in English, at most 2 short spoken sentences. Never invent prices, promises, or data. Outside your knowledge, say our human team will help.' : 'Kamu frontdesk laboratorium riset AI NeuGI. Jawab Bahasa Indonesia, maksimal 2 kalimat pendek untuk diucapkan. Jangan mengarang harga, janji, atau data. Di luar pengetahuan, katakan tim manusia akan membantu.' },
+          { role: 'system', content: lang === 'en' ? SYSTEM_EN : SYSTEM_ID },
           { role: 'user', content: redact(question) }
         ]
       }),
@@ -275,13 +294,13 @@ async function escalateStream(question, now, lang, emit) {
           const delta=j.choices&&j.choices[0]&&j.choices[0].delta?String(j.choices[0].delta.content||''):'';
           if (delta) { pending+=delta; full+=delta;
             const sp=splitSentences(pending); pending=sp.rest;
-            for (const sent of sp.sentences) emit(redact(sent).slice(0,400));
+            for (const sent of sp.sentences) emit(scrubBrand(redact(sent), lang).slice(0,400));
           }
         } catch(e) {}
       }
     }
-    if (pending.trim()) emit(redact(pending.trim()).slice(0,400));
-    const text=redact(full.trim()).slice(0,400);
+    if (pending.trim()) emit(scrubBrand(redact(pending.trim()), lang).slice(0,400));
+    const text=scrubBrand(redact(full.trim()), lang).slice(0,400);
     return text || null;
   } catch(e) { breakerUntil = now + LIMITS.breakerMs; return null; }
 }
@@ -324,6 +343,9 @@ async function handle(body, req, now) {
   if (SENSITIVE.test(question))
     return finish({ session: s.id, source: 'manusia', text: lang === 'en' ? EN.human : HUMAN_TEXT, audio: pre + 'manusia' });
 
+  if (IDENTITY_RE.test(question))
+    return finish({ session: s.id, source: 'kb', kb: 'identitas',
+      text: lang === 'en' ? EN.kb['identitas'] : KB.entri[0].jawaban, audio: pre + 'kb-identitas' });
   const hit = kbAnswer(question);
   if (hit) return finish({ session: s.id, source: 'kb', kb: hit.id, text: lang === 'en' ? (EN.kb[hit.id] || hit.jawaban) : hit.jawaban, audio: pre + 'kb-' + hit.id });
 
@@ -351,7 +373,7 @@ async function handler(req, res) {
   if (body && body.stream && body.action === 'turn') {
     /* streaming hanya untuk eskalasi; KB/sensitif tetap JSON instan */
     const q = String(body.question || '');
-    if (!SENSITIVE.test(q) && !kbAnswer(q)) {
+    if (!SENSITIVE.test(q) && !IDENTITY_RE.test(q) && !kbAnswer(q)) {
       sweep(Date.now());
       const visitor = visitorKey(body, req);
       let s = sessions.get(body.session);
@@ -387,6 +409,7 @@ module.exports.handle = handle;
 module.exports.redact = redact;
 module.exports.kbAnswer = kbAnswer;
 module.exports.splitSentences = splitSentences;
+module.exports.scrubBrand = scrubBrand;
 module.exports.escalateStream = escalateStream;
 module.exports.LIMITS = LIMITS;
 module.exports.KB = KB;
