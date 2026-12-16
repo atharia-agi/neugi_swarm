@@ -1,0 +1,299 @@
+// Frontdesk suara NeuGI, Vercel serverless function: POST /api/frontdesk
+// Router 50-50 server-side: dynamic KB tertanam dulu, eskalasi keyless
+// resmi model free terpin maks separuh sesi (6 dari 12 giliran).
+// Pagar: sesi 3 menit/12 giliran, idle server 90 detik, satu sesi aktif
+// per pengunjung, aplikasi maks 150 eskalasi/jam (in-memory per instance),
+// circuit breaker 5 menit, redaksi data pribadi, sensitif serah manusia,
+// cleanup sesi kedaluwarsa tiap request. Nama penyedia model tidak pernah
+// masuk copy publik maupun respons API.
+// Env opsional: ESCALATION=keyless|off|mock (default keyless).
+'use strict';
+const { randomUUID, createHash } = require('node:crypto');
+
+/* Dynamic KB tertanam, disalin utuh dari staging/kb.json (kb_versi 2).
+   Harga terverifikasi terhadap catatan webiz.id proyek: Landing Rp990rb,
+   Company Profile Rp1,9jt, +Chatbot Rp3,5-4,5jt konsultasi,
+   Maintenance Rp300-500rb/tahun. Perbarui KB lalu salin ulang blok ini. */
+const KB = {
+  "dibuat": "2026-12-17",
+  "entri": [
+    {
+      "id": "neugi-apa",
+      "jawaban": "NeuGI adalah laboratorium riset AI. Fokusnya model bahasa dan suara Bahasa Indonesia, arsitektur agent, dan produk yang bisa dipasang lokal privat. Detail risetnya ada di halaman riset neugi.com.",
+      "kategori": "lab",
+      "pemicu": [
+        "neugi itu apa",
+        "neugi apa",
+        "laboratorium",
+        "lab riset"
+      ]
+    },
+    {
+      "id": "smar-zero",
+      "jawaban": "SMAR Zero adalah model bahasa Bahasa Indonesia riset tim neugi.com, tersedia di halaman Models. SMAR Atom adalah varian kecil satu file untuk orkestrasi agent lokal di perangkat terbatas.",
+      "kategori": "model",
+      "pemicu": [
+        "smar zero",
+        "model smar",
+        "smar"
+      ]
+    },
+    {
+      "id": "swarai",
+      "jawaban": "SWARAI adalah model suara Bahasa Indonesia riset tim neugi.com, termasuk SWARAI ASR untuk pengenalan suara dan suara sintetik untuk antarmuka bicara. Suara yang kamu dengar di demo ini sintetik, bukan orang asli.",
+      "kategori": "model",
+      "pemicu": [
+        "swarai",
+        "model suara",
+        "suara ai"
+      ]
+    },
+    {
+      "id": "frontdesk",
+      "jawaban": "Ini demo frontdesk suara NeuGI: arsitektur full duplex dengan knowledge base dinamis dari isi web, jadi jawabannya mengikuti data terbaru lab. Versi pelanggan dipasang lokal privat di mesin mereka.",
+      "kategori": "demo",
+      "pemicu": [
+        "frontdesk",
+        "tombol suara",
+        "demo ini",
+        "call center"
+      ]
+    },
+    {
+      "id": "harga-landing",
+      "jawaban": "Landing page Rp990 ribu, garansi refund 30 hari, DP 50 persen dan lunas sebelum serah terima.",
+      "kategori": "harga",
+      "pemicu": [
+        "harga landing",
+        "landing page"
+      ]
+    },
+    {
+      "id": "harga-company",
+      "jawaban": "Company profile Rp1,9 juta, garansi refund 60 hari, DP 50 persen dan lunas sebelum serah terima.",
+      "kategori": "harga",
+      "pemicu": [
+        "company profile"
+      ]
+    },
+    {
+      "id": "layanan-chatbot",
+      "jawaban": "Tambahan chatbot konsultasi dulu, kisaran Rp3,5 sampai 4,5 juta tergantung kebutuhan, konfirmasi akhir lewat tim manusia.",
+      "kategori": "layanan",
+      "pemicu": [
+        "chatbot",
+        "tambah chatbot"
+      ]
+    },
+    {
+      "id": "maintenance",
+      "jawaban": "Maintenance konsultasi dulu, kisaran Rp300 sampai 500 ribu per tahun.",
+      "kategori": "layanan",
+      "pemicu": [
+        "maintenance",
+        "perawatan"
+      ]
+    },
+    {
+      "id": "program",
+      "jawaban": "Program dan membership NeuGI ada di bagian Programs di neugi.com. Untuk kerja sama atau pilot, tim manusia yang menindaklanjuti.",
+      "kategori": "lab",
+      "pemicu": [
+        "program",
+        "membership",
+        "gabung"
+      ]
+    },
+    {
+      "id": "lokal-privat",
+      "jawaban": "Arsitekturnya bisa dipasang lokal privat: data tidak keluar kantor, model bahasa dapat diganti termasuk lokal. Demo web ini versi terbatas untuk mencoba pengalamannya.",
+      "kategori": "produk",
+      "pemicu": [
+        "lokal",
+        "privat",
+        "data keluar",
+        "offline"
+      ]
+    }
+  ],
+  "kb_versi": 2,
+  "sumber": "isi neugi.com + harga webiz.id catatan proyek, verifikasi ulang sebelum live"
+};
+
+const LIMITS = {
+  sessionMs: 180000, maxTurns: 12, maxEscalations: 6,
+  hourlyCap: 150, idleMs: 90000, breakerMs: 300000, maxSessions: 500
+};
+const GREETING = 'Halo, saya frontdesk NeuGI. Suara saya sintetik. Tanya soal riset, model, layanan, atau harga ya.';
+const DONE_TEXT = 'Sesi demo selesai. Terima kasih, tim manusia bisa melanjutkan lewat kontak di neugi.com.';
+const HUMAN_TEXT = 'Itu sensitif, jangan lewat demo suara. Saya serahkan ke tim manusia lewat kontak resmi neugi.com.';
+const FALLBACK_TEXT = 'Di luar knowledge base demo saya. Tanya soal riset, model, layanan, atau harga, atau hubungi tim manusia lewat neugi.com.';
+
+/* Endpoint + model free terpin, hanya di server, tidak di respons. */
+const GATEWAY = 'https://ai-gateway.kilo.ai/api/v1/chat/completions';
+const MODEL = process.env.ESCALATION_MODEL || 'upstage/solar-mini-4-5-free';
+
+const sessions = new Map();       // sessionId -> sesi
+const byVisitor = new Map();      // visitorKey -> sessionId (satu aktif)
+let escalationTimes = [];
+let breakerUntil = 0;
+
+function redact(s) {
+  return String(s)
+    .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[email]')
+    .replace(/\b\d{16}\b/g, '[id]')
+    .replace(/\b\d{4}[\s-]\d{4}[\s-]\d{4}[\s-]\d{4}\b/g, '[nomor]')
+    .replace(/(\+?62|0)8\d{7,12}/g, '[telepon]')
+    .replace(/\b\d{13,19}\b/g, '[nomor]');
+}
+const SENSITIVE = /(password|kata sandi|otp|kode verifikasi|\bpin\b|rekening|kartu kredit|\bktp\b|\bnik\b|transfer|bayar sekarang)/i;
+
+function kbAnswer(q) {
+  const t = String(q).toLowerCase();
+  let best = null, score = 0;
+  for (const e of KB.entri) for (const p of e.pemicu)
+    if (t.includes(p) && p.length > score) { best = e; score = p.length; }
+  return best;
+}
+
+/* Cleanup server-side: buang sesi lewat batas waktu/idle + indeksnya. */
+function sweep(now) {
+  for (const [id, s] of sessions) {
+    if (now - s.start > LIMITS.sessionMs || now - s.lastActivity > LIMITS.idleMs) {
+      sessions.delete(id);
+      if (byVisitor.get(s.visitor) === id) byVisitor.delete(s.visitor);
+    }
+  }
+  escalationTimes = escalationTimes.filter(t => now - t < 3600000);
+}
+function dropSession(s) {
+  sessions.delete(s.id);
+  if (byVisitor.get(s.visitor) === s.id) byVisitor.delete(s.visitor);
+}
+function newSession(visitor, now) {
+  const old = byVisitor.get(visitor);
+  if (old && sessions.has(old)) sessions.delete(old); // satu sesi aktif per pengunjung
+  if (sessions.size >= LIMITS.maxSessions) {
+    const oldest = sessions.values().next().value;
+    if (oldest) dropSession(oldest);
+  }
+  const s = { id: randomUUID(), visitor, start: now, lastActivity: now, turns: 0, escalations: 0 };
+  sessions.set(s.id, s);
+  byVisitor.set(visitor, s.id);
+  return s;
+}
+function visitorKey(body, req) {
+  const v = body && typeof body.visitor === 'string' ? body.visitor.slice(0, 80) : '';
+  if (v) return 'v:' + v;
+  const ip = (req && (req.headers['x-forwarded-for'] || '')).split(',')[0].trim();
+  const ua = (req && req.headers['user-agent']) || '';
+  return 'h:' + createHash('sha256').update(ip + '|' + ua).digest('hex').slice(0, 24);
+}
+
+async function escalate(question, now) {
+  const mode = process.env.ESCALATION || 'keyless';
+  if (mode === 'off') return null;
+  if (mode === 'mock') return 'Jawaban eskalasi simulasi untuk pengujian pagar.';
+  if (now < breakerUntil || escalationTimes.length >= LIMITS.hourlyCap) return null;
+  try {
+    const r = await fetch(GATEWAY, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: MODEL, max_tokens: 120, temperature: 0.3,
+        messages: [
+          { role: 'system', content: 'Kamu frontdesk laboratorium riset AI NeuGI. Jawab Bahasa Indonesia, maksimal 2 kalimat pendek untuk diucapkan. Jangan mengarang harga, janji, atau data. Di luar pengetahuan, katakan tim manusia akan membantu.' },
+          { role: 'user', content: redact(question) }
+        ]
+      }),
+      signal: AbortSignal.timeout(15000)
+    });
+    if (r.status === 429 || !r.ok) { breakerUntil = now + LIMITS.breakerMs; return null; }
+    escalationTimes.push(now);
+    const j = await r.json();
+    const text = j.choices && j.choices[0] && j.choices[0].message
+      ? String(j.choices[0].message.content || '').trim() : '';
+    return text ? redact(text).slice(0, 400) : null;
+  } catch (e) { breakerUntil = now + LIMITS.breakerMs; return null; }
+}
+
+async function handle(body, req, now) {
+  now = now || Date.now();
+  body = body || {};
+  sweep(now);
+  const visitor = visitorKey(body, req);
+  const action = body.action || 'turn';
+
+  if (action === 'start') {
+    const s = newSession(visitor, now);
+    return { session: s.id, source: 'sapa', text: GREETING,
+             limits: { sessionMs: LIMITS.sessionMs, maxTurns: LIMITS.maxTurns, idleMs: 40000 } };
+  }
+  if (action === 'end') {
+    const s = sessions.get(body.session);
+    if (s && s.visitor === visitor) dropSession(s);
+    return { done: true, source: 'tutup', text: 'Sesi berakhir.' };
+  }
+
+  let s = sessions.get(body.session);
+  if (!s || s.visitor !== visitor) s = newSession(visitor, now);
+  s.lastActivity = now;
+
+  if (s.turns >= LIMITS.maxTurns || now - s.start > LIMITS.sessionMs) {
+    dropSession(s);
+    return { session: s.id, done: true, source: 'pagar', text: DONE_TEXT };
+  }
+  s.turns++;
+  const question = String(body.question || '').slice(0, 500);
+  const finish = out => {
+    if (s.turns >= LIMITS.maxTurns) { out.done = true; dropSession(s); }
+    return out;
+  };
+
+  if (SENSITIVE.test(question))
+    return finish({ session: s.id, source: 'manusia', text: HUMAN_TEXT });
+
+  const hit = kbAnswer(question);
+  if (hit) return finish({ session: s.id, source: 'kb', kb: hit.id, text: hit.jawaban });
+
+  if (s.escalations < LIMITS.maxEscalations) {
+    const ans = await escalate(question, now);
+    if (ans) { s.escalations++; return finish({ session: s.id, source: 'eskalasi', text: ans }); }
+  }
+  return finish({ session: s.id, source: 'fallback', text: FALLBACK_TEXT });
+}
+
+async function handler(req, res) {
+  if (req.method !== 'POST') {
+    res.statusCode = 405;
+    res.setHeader('content-type', 'application/json');
+    return res.end(JSON.stringify({ error: 'POST saja' }));
+  }
+  let body = req.body;
+  if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
+  if (!body) {
+    const chunks = [];
+    for await (const c of req) chunks.push(c);
+    try { body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); }
+    catch (e) { body = {}; }
+  }
+  const out = await handle(body, req);
+  res.statusCode = 200;
+  res.setHeader('content-type', 'application/json');
+  res.setHeader('cache-control', 'no-store');
+  res.end(JSON.stringify(out));
+}
+
+module.exports = handler;
+module.exports.handle = handle;
+module.exports.redact = redact;
+module.exports.kbAnswer = kbAnswer;
+module.exports.LIMITS = LIMITS;
+module.exports.KB = KB;
+module.exports._internals = {
+  sessions, byVisitor, sweep,
+  reset() { sessions.clear(); byVisitor.clear(); escalationTimes = []; breakerUntil = 0; },
+  setBreaker(until) { breakerUntil = until; },
+  breakerUntil: () => breakerUntil,
+  escalationCount: () => escalationTimes.length,
+  fillHourly(n, now) { escalationTimes = Array.from({ length: n }, () => now); }
+};

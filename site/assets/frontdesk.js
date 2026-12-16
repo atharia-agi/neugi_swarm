@@ -1,0 +1,379 @@
+/* Frontdesk suara NeuGI, widget standalone.
+   Pasang: <script src="/assets/frontdesk.js" defer></script>
+   Satu klik tombol floating langsung ON: popup terbuka, izin mikrofon
+   browser adalah satu-satunya gerbang, lalu langsung dengar/ngobrol.
+   Tanpa composer teks. Idle 40 detik tanpa suara/aktivitas: sesi mati
+   otomatis, mikrofon dilepas, popup menampilkan status berakhir.
+   Batas sesi 3 menit / 12 giliran. Satu sesi aktif per pengunjung.
+   ASR browser id-ID. TTS browser id-ID (fallback jujur: suara lokal
+   NeuGI belum terpasang di versi web ini, status PARTIAL). */
+(function (global) {
+  'use strict';
+
+  var LIMITS = { idleMs: 40000, sessionMs: 180000, maxTurns: 12 };
+
+  /* ---- logika murni, dites di Node ---- */
+  function shouldExpireIdle(lastActivity, now, idleMs) {
+    return now - lastActivity >= (idleMs || LIMITS.idleMs);
+  }
+  function sessionCapReached(startedAt, turns, now) {
+    if (turns >= LIMITS.maxTurns) return 'giliran';
+    if (now - startedAt >= LIMITS.sessionMs) return 'waktu';
+    return null;
+  }
+  function createIdleGuard(opts) {
+    var idleMs = (opts && opts.idleMs) || LIMITS.idleMs;
+    var last = (opts && opts.now) || 0;
+    return {
+      touch: function (now) { last = now; },
+      lastActivity: function () { return last; },
+      expired: function (now) { return shouldExpireIdle(last, now, idleMs); }
+    };
+  }
+  var pure = { LIMITS: LIMITS, shouldExpireIdle: shouldExpireIdle,
+               sessionCapReached: sessionCapReached, createIdleGuard: createIdleGuard };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = pure; }
+  if (typeof document === 'undefined') return;
+
+  /* ---- widget browser ---- */
+  var CSS = [
+    ':root{--fd-bg:#101210;--fd-panel:#141614;--fd-panel2:#1b1e1b;--fd-line:#2a2f2a;',
+    '--fd-text:#eef2ee;--fd-muted:#9aa79b;--fd-accent:#8df504;--fd-on-accent:#101503;',
+    '--fd-font:"Avenir Next","Segoe UI",system-ui,sans-serif}',
+    '#fd-fab{position:fixed;right:22px;bottom:22px;z-index:9999;display:flex;align-items:center;gap:10px;',
+    'background:var(--fd-accent);color:var(--fd-on-accent);border:0;border-radius:999px;padding:15px 20px;',
+    'font:600 15px var(--fd-font);cursor:pointer;box-shadow:0 14px 34px rgb(0 0 0/.45);',
+    'transition:transform .18s ease,opacity .18s ease}',
+    '#fd-fab:hover{transform:translateY(-2px)}',
+    '#fd-fab:focus-visible,#fd-panel button:focus-visible{outline:2px solid var(--fd-accent);outline-offset:3px}',
+    '#fd-fab svg{width:20px;height:20px;flex:none}',
+    '#fd-fab[data-on="1"]{background:var(--fd-panel2);color:var(--fd-accent);border:1px solid var(--fd-accent)}',
+    '#fd-panel{position:fixed;right:22px;bottom:92px;z-index:9999;width:min(340px,78vw);',
+    'background:var(--fd-panel);color:var(--fd-text);border:1px solid var(--fd-line);border-radius:18px;',
+    'padding:20px;font-family:var(--fd-font);box-shadow:0 24px 60px rgb(0 0 0/.55);',
+    'opacity:0;transform:translateY(10px) scale(.98);pointer-events:none;',
+    'transition:transform .2s ease,opacity .2s ease}',
+    '#fd-panel.open{opacity:1;transform:none;pointer-events:auto}',
+    '#fd-panel .fd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}',
+    '#fd-panel h2{margin:0;font-size:18px}',
+    '#fd-panel .fd-sub{color:var(--fd-muted);font-size:13px;margin:4px 0 0}',
+    '#fd-close{background:none;border:1px solid var(--fd-line);color:var(--fd-text);border-radius:999px;',
+    'width:34px;height:34px;cursor:pointer;font-size:16px;flex:none}',
+    '.fd-orb{width:72px;height:72px;margin:16px auto 10px;border-radius:50%;border:2px solid var(--fd-accent);',
+    'display:grid;place-items:center;color:var(--fd-accent)}',
+    '.fd-orb svg{width:38px;height:38px}',
+    '#fd-panel[data-state="dengar"] .fd-orb{animation:fd-pulse 1.2s ease-in-out infinite}',
+    '#fd-panel[data-state="bicara"] .fd-orb{background:var(--fd-accent);color:var(--fd-on-accent)}',
+    '@keyframes fd-pulse{50%{transform:scale(1.07)}}',
+    '#fd-status{text-align:center;font-weight:600;margin:0}',
+    '#fd-history{max-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin:14px 0 4px;padding-right:2px}',
+    '#fd-history:empty{display:none}',
+    '.fd-turn{font-size:13.5px;line-height:1.45;padding:9px 12px;border-radius:12px;max-width:88%}',
+    '.fd-turn.me{align-self:flex-end;background:var(--fd-panel2);border:1px solid var(--fd-line)}',
+    '.fd-turn.agent{align-self:flex-start;border:1px solid var(--fd-line)}',
+    '.fd-turn b{display:block;font-size:11px;color:var(--fd-muted);font-weight:600;margin-bottom:2px}',
+    '#fd-caption{text-align:center;color:var(--fd-muted);font-size:14px;line-height:1.5;min-height:42px;margin:8px 0 16px}',
+    '.fd-row{display:flex;gap:10px}',
+    '.fd-row button{flex:1;border-radius:999px;padding:13px 10px;font:600 14px var(--fd-font);cursor:pointer;',
+    'transition:transform .15s ease,opacity .15s ease}',
+    '#fd-cut{background:none;color:var(--fd-text);border:1px solid var(--fd-line)}',
+    '#fd-end{background:var(--fd-accent);color:var(--fd-on-accent);border:0}',
+    '.fd-row button:disabled{opacity:.4;cursor:default}',
+    '.fd-disclaimer{color:var(--fd-muted);font-size:11.5px;line-height:1.5;margin:14px 0 0;text-align:center}',
+    /* mobile: popup ringkas, tidak menutupi layar, teks kecil */
+    '@media (max-width:640px){#fd-fab{right:14px;bottom:14px;padding:12px 16px;font-size:14px}',
+    '#fd-panel{right:14px;bottom:76px;width:min(340px,78vw);padding:14px;border-radius:14px}',
+    '#fd-panel h2{font-size:15px}#fd-panel .fd-sub{font-size:11.5px}',
+    '.fd-orb{width:48px;height:48px;margin:10px auto 6px}.fd-orb svg{width:26px;height:26px}',
+    '#fd-status{font-size:14px}#fd-history{max-height:96px;overflow-y:auto;margin:10px 0 2px}',
+    '.fd-turn{font-size:12.5px;padding:7px 10px}.fd-turn b{font-size:10px}',
+    '#fd-caption{font-size:12.5px;min-height:32px;margin:6px 0 10px}',
+    '.fd-row button{padding:10px 8px;font-size:13px}',
+    '.fd-disclaimer{font-size:10.5px;margin:10px 0 0}}',
+    '@media (prefers-reduced-motion:reduce){#fd-fab,#fd-panel,.fd-row button{animation:none;transition:none}}'
+  ].join('');
+
+  var MIC_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  var WAVE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>';
+
+  function visitorId() {
+    try {
+      var v = sessionStorage.getItem('fd-visitor');
+      if (!v) { v = 'v-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+                sessionStorage.setItem('fd-visitor', v); }
+      return v;
+    } catch (e) { return 'v-anon'; }
+  }
+
+  function init() {
+    if (document.getElementById('fd-fab')) return; /* satu widget saja */
+    var style = document.createElement('style'); style.textContent = CSS;
+    document.head.appendChild(style);
+
+    var fab = document.createElement('button');
+    fab.id = 'fd-fab'; fab.type = 'button';
+    fab.setAttribute('aria-haspopup', 'dialog'); fab.setAttribute('aria-expanded', 'false');
+    fab.innerHTML = MIC_SVG + '<span>Ngobrol sama NeuGI</span>';
+
+    var panel = document.createElement('section');
+    panel.id = 'fd-panel'; panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Frontdesk suara NeuGI');
+    panel.dataset.state = 'siap';
+    panel.innerHTML =
+      '<div class="fd-head"><div><h2>Frontdesk NeuGI</h2>' +
+      '<p class="fd-sub">Suara sintetik anonim · sesi demo 3 menit</p></div>' +
+      '<button id="fd-close" type="button" aria-label="Tutup panel">×</button></div>' +
+      '<div class="fd-orb">' + WAVE_SVG + '</div>' +
+      '<p id="fd-status">Siap ngobrol</p>' +
+      '<div id="fd-history" aria-live="polite" aria-label="Riwayat percakapan"></div>' +
+      '<p id="fd-caption"></p>' +
+      '<div class="fd-row"><button id="fd-cut" type="button" disabled>Potong</button>' +
+      '<button id="fd-end" type="button">Akhiri sesi</button></div>' +
+      '<p class="fd-disclaimer">Suara sintetik anonim, bukan orang asli. Suara versi web ini ' +
+      'dari browser; suara lokal NeuGI belum terpasang di sini. Percakapan demo dapat dicatat ' +
+      'untuk perbaikan layanan. Jangan sebut data pribadi atau sensitif. Sesi berakhir otomatis ' +
+      'bila 40 detik tidak ada suara.</p>';
+
+    document.body.appendChild(fab);
+    document.body.appendChild(panel);
+
+    var statusEl = panel.querySelector('#fd-status');
+    var cap = panel.querySelector('#fd-caption');
+    var hist = panel.querySelector('#fd-history');
+    var cutBtn = panel.querySelector('#fd-cut');
+    var endBtn = panel.querySelector('#fd-end');
+    var fabLabel = fab.querySelector('span');
+
+    var S = { active: false, session: null, turns: 0, startedAt: 0,
+              stream: null, rec: null, audioCtx: null, raf: 0,
+              guard: createIdleGuard({}), timer: 0, speaking: false, thinking: false };
+
+    function addTurn(who, text) {
+      var d = document.createElement('div');
+      d.className = 'fd-turn ' + (who === 'Kamu' ? 'me' : 'agent');
+      var b = document.createElement('b'); b.textContent = who;
+      d.appendChild(b); d.appendChild(document.createTextNode(text));
+      hist.appendChild(d); hist.scrollTop = hist.scrollHeight;
+    }
+    function setState(state, label) {
+      panel.dataset.state = state; statusEl.textContent = label;
+      cutBtn.disabled = !(S.active && state === 'bicara');
+    }
+    function touch() { S.guard.touch(Date.now()); }
+
+    /* kunci satu sesi aktif per pengunjung, termasuk antar-tab */
+    function claimLock() {
+      try {
+        var raw = localStorage.getItem('fd-lock');
+        if (raw) { var lock = JSON.parse(raw);
+          if (lock.tab !== tabId && Date.now() - lock.at < 5000) return false; }
+        localStorage.setItem('fd-lock', JSON.stringify({ tab: tabId, at: Date.now() }));
+      } catch (e) { /* storage ditolak: kunci in-memory tetap jalan */ }
+      return true;
+    }
+    function releaseLock() {
+      try { var raw = localStorage.getItem('fd-lock');
+        if (raw && JSON.parse(raw).tab === tabId) localStorage.removeItem('fd-lock');
+      } catch (e) {}
+    }
+    var tabId = 't-' + Math.random().toString(36).slice(2);
+
+    function stopMic() {
+      if (S.rec) { try { S.rec.onresult = null; S.rec.onerror = null; S.rec.onend = null; S.rec.abort(); } catch (e) {} S.rec = null; }
+      if (S.stream) { S.stream.getTracks().forEach(function (t) { t.stop(); }); S.stream = null; }
+      if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0;
+      if (S.audioCtx) { S.audioCtx.close().catch(function () {}); S.audioCtx = null; }
+    }
+    function stopSpeech() {
+      S.speaking = false;
+      if (global.speechSynthesis) speechSynthesis.cancel();
+    }
+    function notifyEnd(reason) {
+      var payload = JSON.stringify({ action: 'end', session: S.session, visitor: visitorId(), reason: reason });
+      try {
+        if (navigator.sendBeacon) navigator.sendBeacon('/api/frontdesk', new Blob([payload], { type: 'application/json' }));
+        else fetch('/api/frontdesk', { method: 'POST', headers: { 'content-type': 'application/json' }, body: payload, keepalive: true });
+      } catch (e) {}
+    }
+
+    function endSession(reason, message) {
+      if (!S.active) { setState('berakhir', message || 'Sesi berakhir'); return; }
+      S.active = false;
+      clearInterval(S.timer); S.timer = 0;
+      stopMic(); stopSpeech(); releaseLock();
+      notifyEnd(reason);
+      S.session = null; S.thinking = false;
+      fab.dataset.on = '0'; fabLabel.textContent = 'Ngobrol sama NeuGI';
+      panel.classList.add('open'); fab.setAttribute('aria-expanded', 'true');
+      setState('berakhir', message || 'Sesi berakhir');
+      cap.textContent = 'Tekan tombol Ngobrol sama NeuGI untuk mulai sesi baru.';
+    }
+
+    function checkLimits() {
+      if (!S.active) return;
+      claimLock(); /* perbarui heartbeat kunci antar-tab */
+      var capHit = sessionCapReached(S.startedAt, S.turns, Date.now());
+      if (capHit) {
+        endSession('cap-' + capHit, capHit === 'giliran'
+          ? 'Sesi berakhir, batas 12 giliran tercapai'
+          : 'Sesi berakhir, batas 3 menit tercapai');
+        return;
+      }
+      if (!S.speaking && !S.thinking && S.guard.expired(Date.now())) {
+        endSession('idle', 'Sesi berakhir, 40 detik tidak ada suara');
+      }
+    }
+
+    function speak(text, thenListen) {
+      addTurn('NeuGI', text);
+      cap.textContent = text;
+      if (!global.speechSynthesis) { touch(); if (thenListen) listen(); return; }
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'id-ID'; u.rate = 1.0;
+      var voices = speechSynthesis.getVoices() || [];
+      for (var i = 0; i < voices.length; i++) {
+        if (/^id/i.test(voices[i].lang)) { u.voice = voices[i]; break; }
+      }
+      S.speaking = true; touch();
+      setState('bicara', 'NeuGI bicara');
+      u.onend = u.onerror = function () {
+        S.speaking = false; touch();
+        if (!S.active) return;
+        if (thenListen) listen();
+      };
+      speechSynthesis.speak(u);
+    }
+
+    function listen() {
+      if (!S.active) return;
+      var SR = global.SpeechRecognition || global.webkitSpeechRecognition;
+      if (!SR) {
+        endSession('asr-unsupported', 'Browser ini belum mendukung dengar suara');
+        cap.textContent = 'Coba Chrome terbaru untuk ngobrol suara. Riwayat tetap terlihat di atas.';
+        return;
+      }
+      setState('dengar', 'Mendengarkan, silakan bicara');
+      cap.textContent = 'Tanya soal riset, model, layanan, atau harga.';
+      var rec = new SR();
+      rec.lang = 'id-ID'; rec.interimResults = true; rec.continuous = false;
+      S.rec = rec;
+      rec.onresult = function (e) {
+        touch();
+        var last = e.results[e.results.length - 1];
+        if (last.isFinal) { var q = last[0].transcript.trim(); if (q) ask(q); }
+      };
+      rec.onerror = function (e) {
+        if (!S.active) return;
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+          endSession('mic-denied', 'Izin mikrofon ditolak, sesi berakhir');
+        }
+        /* no-speech/aborted: biarkan idle guard yang mematikan sesi */
+      };
+      rec.onend = function () {
+        /* dengar ulang selama sesi aktif dan tidak sedang bicara/pikir,
+           supaya ngobrol mengalir tanpa tekan tombol lagi */
+        if (S.active && !S.speaking && !S.thinking && panel.dataset.state === 'dengar') {
+          setTimeout(function () { if (S.active && panel.dataset.state === 'dengar') listen(); }, 250);
+        }
+      };
+      try { rec.start(); } catch (e) { /* sudah jalan */ }
+    }
+
+    function ask(q) {
+      if (!S.active) return;
+      S.turns++; touch(); S.thinking = true;
+      addTurn('Kamu', q);
+      setState('pikir', 'NeuGI berpikir'); cap.textContent = '';
+      fetch('/api/frontdesk', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'turn', session: S.session, visitor: visitorId(), question: q })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        S.thinking = false; touch();
+        if (!S.active) return;
+        if (j.session) S.session = j.session;
+        if (j.done) { speak(j.text, false); endSession('server-done', 'Sesi berakhir'); return; }
+        speak(j.text, true);
+      }).catch(function () {
+        S.thinking = false; touch();
+        if (S.active) speak('Koneksi demo terganggu. Coba tanya lagi ya.', true);
+      });
+    }
+
+    /* deteksi aktivitas suara nyata dari mikrofon untuk idle guard */
+    function watchVoice(stream) {
+      try {
+        var AC = global.AudioContext || global.webkitAudioContext;
+        if (!AC) return;
+        S.audioCtx = new AC();
+        var src = S.audioCtx.createMediaStreamSource(stream);
+        var analyser = S.audioCtx.createAnalyser(); analyser.fftSize = 512;
+        src.connect(analyser);
+        var buf = new Uint8Array(analyser.fftSize);
+        var tick = function () {
+          if (!S.active) return;
+          analyser.getByteTimeDomainData(buf);
+          var sum = 0;
+          for (var i = 0; i < buf.length; i++) { var d = (buf[i] - 128) / 128; sum += d * d; }
+          if (Math.sqrt(sum / buf.length) > 0.02) touch();
+          S.raf = requestAnimationFrame(tick);
+        };
+        tick();
+      } catch (e) { /* tanpa analyser, hasil ASR tetap menyentuh guard */ }
+    }
+
+    /* SATU KLIK langsung ON. Tidak ada langkah tambahan sesudah izin mic. */
+    function startSession() {
+      panel.classList.add('open'); fab.setAttribute('aria-expanded', 'true');
+      if (S.active) return; /* satu sesi aktif per pengunjung */
+      if (!claimLock()) {
+        setState('berakhir', 'Sesi sudah aktif di tab lain');
+        cap.textContent = 'Tutup sesi di tab lain dulu, lalu tekan tombol ini lagi.';
+        return;
+      }
+      S.active = true; S.turns = 0; S.startedAt = Date.now(); touch();
+      fab.dataset.on = '1'; fabLabel.textContent = 'Sesi suara aktif';
+      hist.innerHTML = '';
+      setState('pikir', 'Meminta izin mikrofon');
+      cap.textContent = 'Izinkan mikrofon, sesudah itu langsung ngobrol.';
+      S.timer = setInterval(checkLimits, 1000);
+
+      var micReady = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
+        ? navigator.mediaDevices.getUserMedia({ audio: true })
+        : Promise.reject(new Error('no-mic'));
+      micReady.then(function (stream) {
+        if (!S.active) { stream.getTracks().forEach(function (t) { t.stop(); }); return null; }
+        S.stream = stream; watchVoice(stream); touch();
+        return fetch('/api/frontdesk', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ action: 'start', visitor: visitorId() })
+        }).then(function (r) { return r.json(); });
+      }).then(function (j) {
+        if (!S.active || !j) return;
+        S.session = j.session; touch();
+        speak(j.text || 'Halo, saya frontdesk NeuGI. Suara saya sintetik. Tanya soal riset, model, layanan, atau harga ya.', true);
+      }).catch(function () {
+        if (S.active) endSession('mic-denied', 'Izin mikrofon ditolak, sesi berakhir');
+      });
+    }
+
+    fab.addEventListener('click', startSession);
+    cutBtn.addEventListener('click', function () {
+      if (!S.active) return;
+      stopSpeech(); touch(); listen(); /* barge-in: potong lalu langsung dengar */
+    });
+    endBtn.addEventListener('click', function () {
+      if (S.active) endSession('manual', 'Sesi berakhir');
+      else { panel.classList.remove('open'); fab.setAttribute('aria-expanded', 'false'); }
+    });
+    panel.querySelector('#fd-close').addEventListener('click', function () {
+      if (S.active) endSession('manual', 'Sesi berakhir');
+      panel.classList.remove('open'); fab.setAttribute('aria-expanded', 'false');
+    });
+    global.addEventListener('pagehide', function () {
+      if (S.active) { notifyEnd('pagehide'); stopMic(); stopSpeech(); releaseLock(); }
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})(typeof window !== 'undefined' ? window : globalThis);
