@@ -71,19 +71,24 @@
     return samples.length ? Math.sqrt(sum / samples.length) : 0;
   }
   function createBargeIn(opts) {
-    var sustainMs = (opts && opts.sustainMs) || 250;
+    var sustainMs = (opts && opts.sustainMs) || 300;
+    var duckMs = (opts && opts.duckMs) || 120;
     var noise = 0.004, loudMs = 0;
     return {
-      feed: function (rms, durMs, agentSpeaking) {
+      feedStage: function (rms, durMs, agentSpeaking) {
         if (!agentSpeaking) {
           noise = Math.min(0.05, noise * 0.95 + rms * 0.05);
           loudMs = 0;
-          return false;
+          return 0;
         }
         var threshold = Math.max(0.055, noise * 6);
         if (rms > threshold) { loudMs += durMs; } else { loudMs = 0; }
-        if (loudMs >= sustainMs) { loudMs = 0; return true; }
-        return false;
+        if (loudMs >= sustainMs) { loudMs = 0; return 2; }
+        if (loudMs >= duckMs) return 1;
+        return 0;
+      },
+      feed: function (rms, durMs, agentSpeaking) {
+        return this.feedStage(rms, durMs, agentSpeaking) === 2;
       },
       noiseFloor: function () { return noise; }
     };
@@ -344,8 +349,8 @@
         return;
       }
       var item = S.queue.shift();
-      S.playing = true; S.speaking = true; S.playStartedAt = Date.now(); touch();
-      setState('bicara', T().speaking);
+      S.playing = true; S.playStartedAt = Date.now(); touch();
+      if (!item.backchannel) { S.speaking = true; setState('bicara', T().speaking); }
       if (item.text) {
         var shown = redactClient(item.text, LANG, false);
         addTurn('SWARAI Agent', shown); cap.textContent = shown;
@@ -372,7 +377,10 @@
           if (done) return;
           if (ctx.state !== 'running') { blocked(); return; }
           var src = ctx.createBufferSource();
-          src.buffer = audioBuf; src.connect(ctx.destination);
+          src.buffer = audioBuf;
+          if (!S.playGain) { S.playGain = ctx.createGain(); S.playGain.connect(ctx.destination); }
+          S.playGain.gain.value = item.backchannel ? 0.45 : 1;
+          src.connect(S.playGain);
           S.playSource = src; src.onended = finish;
           try { src.start(0); started = true; } catch (e) { blocked(); }
         }, function () { blocked(); });
@@ -426,7 +434,14 @@
         else if (tries > 25) clearInterval(iv);
       }, 200);
     }
+    function duckSpeech(on) {
+      if (S.playGain && S.audioCtx) {
+        try { S.playGain.gain.setTargetAtTime(on ? 0.22 : 1, S.audioCtx.currentTime, 0.03); } catch (e) {}
+      }
+      if (S.audio) S.audio.volume = on ? 0.22 : 1;
+    }
     function stopSpeech() {
+      duckSpeech(false);
       S.queue = []; S.playing = false; S.speaking = false; S.blockedItem = null;
       if (S.playSource) { try { S.playSource.onended = null; S.playSource.stop(); } catch (e) {} S.playSource = null; }
       if (S.audio) { try { S.audio.pause(); } catch (e) {} }
@@ -518,7 +533,10 @@
         /* barge-in otomatis: suara pengguna saat agent bicara memotong.
            Grace 900ms awal sapaan: gema speaker sendiri tidak memotong. */
         var grace = S.playing && Date.now() - S.playStartedAt < 900;
-        if (!grace && S.barge.feed(rms, durMs, S.speaking || S.playing)) {
+        var bargeStage = grace ? 0 : S.barge.feedStage(rms, durMs, S.speaking || S.playing);
+        if (bargeStage === 1) duckSpeech(true); /* tahap 1: kecilkan dulu */
+        else if (!S.speaking && !S.playing) duckSpeech(false);
+        if (bargeStage === 2) { /* tahap 2: potong terkonfirmasi */
           bargeIn();
           /* kirim preroll ucapan yang memotong supaya awal kata tidak hilang */
           if (S.ws && S.wsReady) S.preroll.forEach(function (b) {
@@ -694,9 +712,18 @@
           S.turns++; S.thinking = true;
           setState('pikir', T().thinking);
           S.userTurnEl = addTurn(T().you, redactClient(j.text, LANG, true));
+        } else if (j.type === 'backchannel') {
+          /* hm pelan saat pengguna bicara panjang, tanpa ganggu giliran */
+          if (!S.speaking && !S.playing && j.audio_mp3_b64) {
+            S.queue.push({ b64: j.audio_mp3_b64, text: null, backchannel: true });
+            pumpQueue();
+          }
         } else if (j.type === 'audio') {
           S.thinking = false;
-          enqueueAudio(j.audio_mp3_b64, j.text);
+          if (j.source === 'filler') {
+            S.queue.push({ b64: j.audio_mp3_b64, text: null });
+            pumpQueue();
+          } else enqueueAudio(j.audio_mp3_b64, j.text);
         } else if (j.type === 'turn_done') {
           S.thinking = false;
           if (j.session) S.session = j.session;
