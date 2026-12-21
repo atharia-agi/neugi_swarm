@@ -340,6 +340,13 @@ html{zoom:.8}
 .prog p{margin:0;color:var(--muted);font-size:15px}
 .prog .proof{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);margin-top:12px}
 .prog a{color:var(--ink);font-weight:700}
+.prog .plate.plain-text{min-height:84px}
+.prog .aws-statement{font-family:var(--body);font-size:17px;font-weight:700;line-height:1.45;letter-spacing:0;text-transform:none;overflow-wrap:break-word}
+.prog .plate.amplitude-plate{min-height:84px;padding:28px}
+.prog .amp-logo{display:block;width:154px;max-width:100%;height:auto}
+.prog .amp-logo-white{display:none}
+html[data-theme="dark"] .prog .amp-logo-black{display:none}
+html[data-theme="dark"] .prog .amp-logo-white{display:block}
 @media(max-width:640px){.prog-grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.prog{transition:none}}
 </style>
@@ -479,8 +486,7 @@ html{zoom:.8}
     <p class="prog-sub" data-i18n="prog_sub"></p>
     <div class="prog-grid">
      <article class="prog">
-      <div class="plate"><svg class="ic"><use href="#i-chip"/></svg><span class="wordmark"><span data-i18n="prog_aws_title">Program Startup Cloud</span><small data-i18n="prog_aws_sub">Founders</small></span></div>
-      <p data-i18n="prog_aws"></p>
+      <div class="plate plain-text"><span class="aws-statement">NeuGI is a member of AWS Activate Founders</span></div>
       <p class="proof" data-i18n="prog_aws_proof"></p>
      </article>
      <article class="prog">
@@ -494,7 +500,7 @@ html{zoom:.8}
       <p class="proof"><a href="https://huggingface.co/neugi-com"><span data-i18n="prog_hf_proof"></span></a></p>
      </article>
      <article class="prog">
-      <div class="plate"><svg class="ic"><use href="#i-orbit"/></svg><span class="wordmark"><span data-i18n="prog_amp_title">Analitik Produk</span><small data-i18n="prog_amp_sub">Startup Plan</small></span></div>
+      <div class="plate amplitude-plate"><a href="https://amplitude.com" aria-label="Amplitude"><img class="amp-logo amp-logo-black" src="/assets/amplitude-logo-black.svg" alt="Amplitude" width="154" height="32"><img class="amp-logo amp-logo-white" src="/assets/amplitude-logo-white.svg" alt="" aria-hidden="true" width="154" height="32"></a></div>
       <p data-i18n="prog_amp"></p>
       <p class="proof" data-i18n="prog_amp_proof"></p>
      </article>
