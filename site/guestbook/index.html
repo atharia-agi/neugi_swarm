@@ -160,6 +160,21 @@
     .gb-dt { margin-left: 104px; margin-top: 2px; width: calc(100% - 104px); }
     .gb-btn { width: 100%; justify-content: center; }
   }
+
+  /* Readability fix preview 28 Des 2026: token guestbook lama
+     (--cream/--paper/--black) dibalik tema spaceship di style.css,
+     teks jadi sewarna latar. Remap scoped per tema, satu palet. */
+  :root{--gb-surface:#101410;--gb-text:#e9ede4;--gb-muted:#a7b0a2;--gb-border:#2a3328;--gb-volt-text:#070908}
+  html[data-theme="light"]{--gb-surface:#f4f6f5;--gb-text:#0a0d0b;--gb-muted:#4d5751;--gb-border:#8a948c}
+  .gb-now-list li,.gb-quiet,.gb-stale,.gb-chip,.gb-sort select,.gb-chibi,.gb-tag,.gb-dt,.gb-pager a,.gb-pager span,.gb-pager button,.gb-btn-secondary,.gb-agentpanel{background:var(--gb-surface);color:var(--gb-text);border-color:var(--gb-border)}
+  .gb-num,.gb-badge,.gb-tag-repeat,.gb-chip[aria-pressed="true"],.gb-pager span[aria-current="page"]{background:var(--volt);color:var(--gb-volt-text);border-color:var(--gb-border)}
+  .gb-rail section,.gb-wallhead,.gb-wall,.gb-entry,.gb-entry:first-child,.gb-skeleton,.gb-empty,.gb-fail,.gb-ledger{border-color:var(--gb-border)}
+  .gb-ledger th,.gb-ledger td{border-top-color:var(--gb-border)}
+  .gb-now-list .meta,.gb-ledger th,.gb-ledger-note,.gb-wallhead .gb-count-note,.gb-prov,.gb-agenturl{color:var(--gb-muted)}
+  .gb-curl{background:#070908;color:#e9ede4}
+  .gb-rail p,.gb-rules{font-size:14px}
+  .gb-msg{font-size:15px;line-height:1.6}
+  .gb-now-list .meta,.gb-ledger th,.gb-ledger-note,.gb-wallhead .gb-count-note,.gb-badge,.gb-tag,.gb-prov,.gb-dt{font-size:11px}
 </style>
 </head>
 <body>
