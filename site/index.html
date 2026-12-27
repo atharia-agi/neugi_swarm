@@ -342,7 +342,7 @@ html{zoom:.8}
 .prog a{color:var(--ink);font-weight:700}
 .prog .plate.plain-text{min-height:84px}
 .prog .aws-statement{font-family:var(--body);font-size:17px;font-weight:700;line-height:1.45;letter-spacing:0;text-transform:none;overflow-wrap:break-word}
-.prog .plate.amplitude-plate{min-height:84px;padding:28px}
+.prog .plate.hoody-plate{background:#000;min-height:84px;padding:22px 26px}.prog .plate.hoody-plate img{display:block;width:154px;max-width:100%;height:auto}.prog .plate.amplitude-plate{min-height:84px;padding:28px}
 .prog .amp-logo{display:block;width:154px;max-width:100%;height:auto}
 .prog .amp-logo-white{display:none}
 html[data-theme="dark"] .prog .amp-logo-black{display:none}
@@ -357,7 +357,7 @@ html[data-theme="dark"] .prog .amp-logo-white{display:block}
  <symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.4" transform="rotate(-24 12 12)"/><circle cx="19.5" cy="7.5" r="1.4"/></symbol>
  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/><rect x="10" y="10" width="4" height="4"/><path d="M9 6 V2 M15 6 V2 M9 22 V18 M15 22 V18 M6 9 H2 M6 15 H2 M22 9 H18 M22 15 H18"/></symbol>
  <symbol id="i-voice" viewBox="0 0 24 24"><path d="M3 12 H6 L9 5 V19 L12 8 V16 L15 12 H21"/></symbol>
- <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 L20 5 V12 L12 22 L4 12 V5 Z"/><path d="M8.5 12 L11 14.5 L15.5 9.5"/></symbol>
+ <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 L20 5 V12 L12 22 L4 12 V5 Z"/><path d="M8.5 12 L11 14.5 L15.5 9.5"/></symbol>
  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 3 H19 V21 H5 Z"/><path d="M9 7 H15 M9 11 H15 M9 15 H12"/></symbol>
  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2 L21 7 V17 L12 22 L3 17 V7 Z"/><path d="M3 7 L12 12 L21 7 M12 12 V22"/></symbol>
  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12 H20 M14 5 L21 12 L14 19"/></symbol>
@@ -486,8 +486,9 @@ html[data-theme="dark"] .prog .amp-logo-white{display:block}
     <p class="prog-sub" data-i18n="prog_sub"></p>
     <div class="prog-grid">
      <article class="prog">
-      <div class="plate plain-text"><span class="aws-statement">NeuGI is a member of AWS Activate Founders</span></div>
-      <p class="proof" data-i18n="prog_aws_proof"></p>
+      <div class="plate"><svg class="ic"><use href="#i-server"/></svg><span class="wordmark"><span data-i18n="prog_aws_title">AWS Activate Founders</span><small data-i18n="prog_aws_sub">Startup Program</small></span></div>
+       <p data-i18n="prog_aws"></p>
+       <p class="proof" data-i18n="prog_aws_proof"></p>
      </article>
      <article class="prog">
       <div class="plate"><svg class="ic"><use href="#i-shield"/></svg><span class="wordmark"><span data-i18n="prog_sec_title">Keamanan</span><small>Hall of Fame</small></span></div>
@@ -500,7 +501,7 @@ html[data-theme="dark"] .prog .amp-logo-white{display:block}
       <p class="proof"><a href="https://huggingface.co/neugi-com"><span data-i18n="prog_hf_proof"></span></a></p>
      </article>
      <article class="prog">
-      <div class="plate"><a href="https://hoody.com/r/sqkbn5k2" aria-label="Hoody referral link"><img src="https://hoody.com/assets/media-kit/logo/hoody-logo-horizontal-on-dark.svg" alt="Hoody" width="154" height="32" loading="lazy"></a></div>
+      <div class="plate hoody-plate"><a href="https://hoody.com/r/sqkbn5k2" aria-label="Hoody referral link"><img src="/assets/hoody-logo-horizontal-on-dark.svg" alt="Hoody" width="154" height="32" loading="lazy"></a></div>
       <p data-i18n="prog_hoody"></p>
       <p class="proof"><a href="https://hoody.com/r/sqkbn5k2"><span data-i18n="prog_hoody_proof"></span></a></p>
      </article>
