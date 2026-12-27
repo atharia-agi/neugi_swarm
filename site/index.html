@@ -15,7 +15,7 @@
 
 :root{
  --bg:#e8eae9;--hull:#f4f6f5;--hull2:#dde1df;--ink:#0a0d0b;--muted:#4d5751;
- --line:#0a0d0b;--soft:#b7beba;--accent:#8df504;--accent-ink:#4d7c00;--on-accent:#0a0d0b;--glow:rgba(141,245,4,.4);
+ --line:#0a0d0b;--soft:#b7beba;--accent:#8df504;--accent-ink:#3f6600;--on-accent:#0a0d0b;--glow:rgba(141,245,4,.4);
  --grid:rgba(10,13,11,.07);
  --display:'Orbitron',sans-serif;--body:'Chakra Petch',sans-serif;--mono:'JetBrains Mono',monospace;
  --gutter:clamp(18px,4vw,44px);--cut:14px;
@@ -333,7 +333,7 @@ html{zoom:.8}
 .prog{border:1px solid var(--soft);background:var(--hull);padding:20px;min-width:0;
  clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
 .prog:hover{border-color:var(--accent)}
-.prog .plate{display:flex;align-items:center;gap:12px;border:1px solid var(--soft);background:var(--hull2);padding:12px 14px;margin-bottom:14px;min-height:52px}
+.prog .plate{display:flex;align-items:center;gap:12px;border:1px solid var(--soft);background:var(--hull2);padding:14px;margin-bottom:14px;min-height:84px}
 .prog .plate .ic{color:var(--accent-ink);width:24px;height:24px;flex:none}
 .prog .wordmark{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.06em;text-transform:uppercase;overflow-wrap:break-word}
 .prog .wordmark small{display:block;font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.14em;color:var(--muted);margin-top:3px}
@@ -342,7 +342,7 @@ html{zoom:.8}
 .prog a{color:var(--ink);font-weight:700}
 .prog .plate.plain-text{min-height:84px}
 .prog .aws-statement{font-family:var(--body);font-size:17px;font-weight:700;line-height:1.45;letter-spacing:0;text-transform:none;overflow-wrap:break-word}
-.prog .plate.hoody-plate{background:#000;min-height:84px;padding:22px 26px}.prog .plate.hoody-plate img{display:block;width:154px;max-width:100%;height:auto}.prog .plate.amplitude-plate{min-height:84px;padding:28px}
+.prog .hoody-logo{display:block;width:154px;max-width:100%;height:auto}.prog .hoody-logo-on-dark{display:none}html[data-theme="dark"] .prog .hoody-logo-on-light{display:none}html[data-theme="dark"] .prog .hoody-logo-on-dark{display:block}
 .prog .amp-logo{display:block;width:154px;max-width:100%;height:auto}
 .prog .amp-logo-white{display:none}
 html[data-theme="dark"] .prog .amp-logo-black{display:none}
@@ -501,7 +501,7 @@ html[data-theme="dark"] .prog .amp-logo-white{display:block}
       <p class="proof"><a href="https://huggingface.co/neugi-com"><span data-i18n="prog_hf_proof"></span></a></p>
      </article>
      <article class="prog">
-      <div class="plate hoody-plate"><a href="https://hoody.com/r/sqkbn5k2" aria-label="Hoody referral link"><img src="/assets/hoody-logo-horizontal-on-dark.svg" alt="Hoody" width="154" height="32" loading="lazy"></a></div>
+      <div class="plate"><a href="https://hoody.com/r/sqkbn5k2" aria-label="Hoody referral link"><img class="hoody-logo hoody-logo-on-light" src="/assets/hoody-logo-horizontal-on-light.svg" alt="Hoody" width="154" height="48" loading="lazy"><img class="hoody-logo hoody-logo-on-dark" src="/assets/hoody-logo-horizontal-on-dark.svg" alt="" aria-hidden="true" width="154" height="48" loading="lazy"></a></div>
       <p data-i18n="prog_hoody"></p>
       <p class="proof"><a href="https://hoody.com/r/sqkbn5k2"><span data-i18n="prog_hoody_proof"></span></a></p>
      </article>
@@ -511,7 +511,7 @@ html[data-theme="dark"] .prog .amp-logo-white{display:block}
       <p class="proof"><a href="https://github.com/neugi-lab/mothership"><span data-i18n="prog_subq_proof"></span></a></p>
      </article>
      <article class="prog">
-      <div class="plate amplitude-plate"><a href="https://amplitude.com" aria-label="Amplitude"><img class="amp-logo amp-logo-black" src="/assets/amplitude-logo-black.svg" alt="Amplitude" width="154" height="32"><img class="amp-logo amp-logo-white" src="/assets/amplitude-logo-white.svg" alt="" aria-hidden="true" width="154" height="32"></a></div>
+      <div class="plate"><a href="https://amplitude.com" aria-label="Amplitude"><img class="amp-logo amp-logo-black" src="/assets/amplitude-logo-black.svg" alt="Amplitude" width="154" height="32"><img class="amp-logo amp-logo-white" src="/assets/amplitude-logo-white.svg" alt="" aria-hidden="true" width="154" height="32"></a></div>
       <p data-i18n="prog_amp"></p>
       <p class="proof" data-i18n="prog_amp_proof"></p>
      </article>
