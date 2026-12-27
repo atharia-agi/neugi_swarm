@@ -56,7 +56,7 @@ smar_size:"3,46 GB",founder_role:"Pendiri · NEUGI",prog_aws_title:"AWS Activate
 prog_aws:"NeuGI is a member of AWS Activate Founders",prog_aws_proof:"Aktif sejak Desember 2026",
 prog_sparcle:"Atharia tercatat di Hall of Fame keamanan untuk temuan pada ekstensi peramban.",prog_sparcle_proof:"Lihat Hall of Fame",
 prog_hf:"Model NeuGI terbit publik: SMAR Zero, SWARAI, dan SWARAI ASR.",prog_hf_proof:"Lihat model publik",
-prog_amp:"Member of the Amplitude Startup Program",prog_amp_proof:"Aktif sejak Desember 2026",
+prog_amp:"Member of the Amplitude Startup Program",prog_amp_proof:"Aktif sejak Desember 2026",prog_hoody:"Tested with Hoody. Agen NeuGI memakai komputer Linux Hoody untuk kerja desktop dan browser, infrastruktur yang match dengan riset agen otonom kami. Tautan referral: NeuGI bisa mendapat kredit server bila kamu daftar lewat tautan ini.",prog_hoody_proof:"Coba Hoody, tautan referral",prog_subq_sub:"MotherShip terkirim",prog_subq:"MotherShip terkirim ke SubQ pada 19 Desember 2026. Match karena otak agen lokal adalah inti riset NeuGI.",prog_subq_proof:"Lihat repositori",
 founder_p:"Peneliti independen di balik SMAR dan NeuGI."},
 en:{tagline:"AI Research Laboratory",nav_kantor:"3D Office",nav_riset:"Research",nav_proyek:"Projects",nav_tentang:"About",nav_arsip:"Archive",nav_tamu:"Guestbook",
 h1:'Next-Generation Autonomous Intelligence, <span class="hl">Fully Under Your Control.</span>',
@@ -79,7 +79,7 @@ smar_size:"3.46 GB",founder_role:"Founder · NEUGI",prog_aws_title:"AWS Activate
 prog_aws:"NeuGI is a member of AWS Activate Founders",prog_aws_proof:"Active since December 2026",
 prog_sparcle:"Atharia is listed in a security Hall of Fame for a finding in a browser extension.",prog_sparcle_proof:"View the Hall of Fame",
 prog_hf:"NeuGI models are published in public: SMAR Zero, SWARAI, and SWARAI ASR.",prog_hf_proof:"View public models",
-prog_amp:"Member of the Amplitude Startup Program",prog_amp_proof:"Active since December 2026",
+prog_amp:"Member of the Amplitude Startup Program",prog_amp_proof:"Active since December 2026",prog_hoody:"Tested with Hoody. NeuGI agents use a Hoody Linux computer for desktop and browser work, infrastructure that matches our autonomous agent research. Referral link: NeuGI may earn server credit if you sign up through it.",prog_hoody_proof:"Try Hoody, referral link",prog_subq_sub:"MotherShip submitted",prog_subq:"MotherShip was submitted to SubQ on 19 December 2026. It matches because a local agent brain is the core of NeuGI research.",prog_subq_proof:"Open repository",
 founder_p:"Independent researcher behind SMAR and NeuGI."}};
 let lang=localStorage.getItem("neugi-ship-lang")||"en";
 let theme=localStorage.getItem("neugi-ship-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
