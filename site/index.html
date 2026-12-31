@@ -350,6 +350,7 @@ html[data-theme="dark"] .prog .amp-logo-white{display:block}
 @media(max-width:640px){.prog-grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.prog{transition:none}}
 @media (max-width:480px){.cta{flex-direction:column}.cta .btn{width:100%;justify-content:center}}
+#mothership{scroll-margin-top:84px}.mship-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:34px}.mship-steps b{font-family:"JetBrains Mono",monospace;color:var(--accent-ink);font-size:13px;letter-spacing:.14em}.mship-steps h3{margin:10px 0 8px;font-size:19px}.mship-steps p{margin:0;opacity:.82;line-height:1.55}.mship-code{margin-top:30px;padding:16px 18px;border:1px solid var(--line,var(--accent));border-radius:10px;overflow-x:auto}.mship-code code{font-family:"JetBrains Mono",monospace;font-size:13.5px;white-space:nowrap}@media (max-width:720px){.mship-steps{grid-template-columns:1fr;gap:20px}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet"><link rel="canonical" href="https://www.neugi.com/">
 <meta property="og:title" content="NeuGI · Private Indonesian AI That Lives in the Office">
@@ -382,8 +383,8 @@ html[data-theme="dark"] .prog .amp-logo-white{display:block}
    <span class="wordmark">NEUGI<small data-i18n="tagline"></small></span>
   </a>
   <nav id="main-nav" aria-label="Main navigation" data-aria-id="Navigasi utama" data-aria-en="Main navigation">
-   <a href="https://github.com/neugi-lab/mothership">MotherShip</a>
-   <a href="https://huggingface.co/neugi-com">Models</a>
+   <a href="#mothership">MotherShip</a>
+   <a href="/models">Models</a>
    <a href="/kantor" data-i18n="nav_kantor"></a>
    <a href="/riset" data-i18n="nav_riset"></a>
    <a href="/proyek" data-i18n="nav_proyek"></a>
@@ -408,8 +409,8 @@ html[data-theme="dark"] .prog .amp-logo-white{display:block}
     <p class="lede" data-i18n="lede">MotherShip, SMAR, and SWARAI run on the cheap laptop a small business already owns. Invoices, stock, payroll, and contracts never leave the building. No GPU. No per-token bill.</p>
     <p class="hero-sub" data-i18n="hero_sub">Cloud AI asks Indonesian offices to send their data to a foreign server, stay online, and pay per token forever. That is not a product for them. It is a risk and a meter.</p>
     <div class="cta">
-     <a class="btn primary" href="https://github.com/neugi-lab/mothership"><svg class="ic"><use href="#i-ship"/></svg><span data-i18n="cta_kantor">Install MotherShip, one line</span></a>
-     <a class="btn ghost" href="https://huggingface.co/neugi-com"><svg class="ic"><use href="#i-chip"/></svg><span data-i18n="cta_riset">See the models</span></a>
+     <a class="btn primary" href="#mothership"><svg class="ic"><use href="#i-ship"/></svg><span data-i18n="cta_kantor">Meet MotherShip</span></a>
+     <a class="btn ghost" href="/models"><svg class="ic"><use href="#i-chip"/></svg><span data-i18n="cta_riset">See the models</span></a>
      <a class="btn ghost" href="mailto:rangga@neugi.com"><span>Talk to the founder: rangga@neugi.com</span></a>
     </div>
     <div class="telemetry" aria-label="Measured proof">
@@ -420,7 +421,7 @@ html[data-theme="dark"] .prog .amp-logo-white{display:block}
     </div>
     <p class="hero-sub">Rust ecosystem at 2.4 to 4.0 MB peak RSS against Chrome at 646 MB. Four Indonesian office tasks finish offline, network disabled.*** <a href="https://youtu.be/LVaxw4vN-T0">Watch the 63 second showcase</a> · <a href="https://youtube.com/shorts/VEJbH04mfF0">Watch offline proof</a></p>
     <p class="hero-sub"><small>*2-thread CPU proxy, RSS 748 MB. ***Emulator profile equivalent to a cheap phone, Tinydroid Android 11, app without INTERNET permission, JS heap 9.5 MB. Physical-device validation is a funded milestone.</small></p>
-    <p class="hero-sub">Indonesia runs on UMKM and small offices, 288 million people, one or two cheap laptops per business. The components finally fit the hardware they already own, before cloud locks in the per-token habit. NeuGI is building that local-first stack in public, from Jakarta, bootstrapped since 29 July 2025.</p>
+    <p class="hero-sub">Indonesia runs on UMKM and small offices, 288 million people, one or two cheap laptops per business. The components finally fit the hardware they already own, before cloud locks in the per-token habit. NeuGI is building that local-first stack in public, from Jakarta, bootstrapped since July 2025.</p>
     <p class="hero-sub">Month 1: Indonesian office-task evals and cheap-device benchmark. Month 2: one-click offline installer. Month 3: SMAR Atom and voice through their quality gates. Month 4: complete offline flagship with human approval. Month 5: named UMKM pilot, public report. Month 6: final Apache 2.0 release.</p>
    </div>
    </div>
@@ -434,6 +435,29 @@ html[data-theme="dark"] .prog .amp-logo-white{display:block}
     <div id="office-viewer-slot"></div>
     <div class="crew" id="crew" data-fallback></div>
     <div class="viewer-bar"><a href="/kantor"><span data-i18n="viewer_link"></span><svg class="ic"><use href="#i-arrow"/></svg></a></div>
+   </div>
+  </div>
+ </section>
+
+
+ <section class="block" id="mothership">
+  <div class="wrap">
+   <span class="sec-no">MS</span>
+   <div class="sec-head"><div>
+    <span class="kicker" data-i18n="mship_kicker">MotherShip · Public beta v0.11.2</span>
+    <h2 class="display" data-i18n="mship_h2">Your own AI agent, on your own server, controlled from your phone.</h2>
+   </div></div>
+   <p class="hero-sub" data-i18n="mship_p">MotherShip is the workstation NeuGI ships first. It installs on a cheap laptop or a small server you already own, pairs with your phone once, and asks a human before money, public, or irreversible actions. No GPU. No per-token bill. Your documents never leave the building.</p>
+   <div class="mship-steps">
+    <div><b>01</b><h3 data-i18n="mship_s1h">Install in one line</h3><p data-i18n="mship_s1p">One command on your own machine. 532 files, every one SHA-256 verified before it runs.</p></div>
+    <div><b>02</b><h3 data-i18n="mship_s2h">Pair your phone</h3><p data-i18n="mship_s2p">About five minutes, once. Chat, files, terminal, and approvals from the phone in your pocket.</p></div>
+    <div><b>03</b><h3 data-i18n="mship_s3h">You stay the captain</h3><p data-i18n="mship_s3p">The agent does the work. Spending, publishing, and anything irreversible wait for your tap.</p></div>
+   </div>
+   <p class="mship-code"><code>curl -fsSL https://raw.githubusercontent.com/neugi-lab/mothership/main/get.sh | sh</code></p>
+   <div class="links-row">
+    <a class="btn primary" href="https://github.com/neugi-lab/mothership/releases/tag/v0.11.2-beta"><svg class="ic"><use href="#i-ship"/></svg><span data-i18n="mship_dl">Get MotherShip v0.11.2</span></a>
+    <a class="btn ghost" href="https://youtu.be/LVaxw4vN-T0"><span data-i18n="mship_watch">Watch the 63 second showcase</span></a>
+    <a class="btn ghost" href="https://github.com/neugi-lab/mothership"><span data-i18n="mship_code">Code on GitHub</span></a>
    </div>
   </div>
  </section>
